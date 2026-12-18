@@ -54,7 +54,7 @@
   };
 
   /* ---------- posters from Wikipedia page thumbnails ---------- */
-  const PKEY = "mwg-posters-v2";
+  const PKEY = "mwg-posters-v3";
   const cache = JSON.parse(localStorage.getItem(PKEY) || "{}");
   const listeners = [];
   window.Posters = {
@@ -70,7 +70,8 @@
         try {
           const res = await fetch(url);
           const js = await res.json();
-          const q = js.query || {};
+          const q = js.query;
+          if (!q || !q.pages) continue; // error or rate-limit: retry on next visit instead of caching "no poster"
           const map = {}; // requested title -> final title
           chunk.forEach(t => (map[t.wiki.replace(/_/g, " ")] = t.wiki.replace(/_/g, " ")));
           (q.normalized || []).forEach(n => Object.keys(map).forEach(k => map[k] === n.from && (map[k] = n.to)));
@@ -80,7 +81,7 @@
           chunk.forEach(t => { cache[t.id] = pages[map[t.wiki.replace(/_/g, " ")]] || ""; });
         } catch (e) { /* offline: keep generated art */ }
       }
-      localStorage.setItem(PKEY, JSON.stringify(cache));
+      try { localStorage.setItem(PKEY, JSON.stringify(cache)); } catch (e) {}
       listeners.forEach(fn => fn());
     }
   };
@@ -89,7 +90,7 @@
   window.posterHTML = function (t, cls = "") {
     const c = phaseOf(t).color;
     const src = Posters.get(t.id);
-    const img = src ? `<img src="${esc(src)}" alt="${esc(t.title)} poster" loading="lazy" onerror="this.remove()">` : "";
+    const img = src ? `<img src="${esc(src)}" alt="${esc(t.title)} poster" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
     return `<div class="poster ${cls}" data-poster="${t.id}" style="--pc:${c}">
       <div class="poster-art"><span>${esc(t.title.replace(/\(.*\)/, ""))}</span><small>${year(t.release)}</small></div>${img}</div>`;
   };
@@ -98,7 +99,7 @@
       const src = Posters.get(el.dataset.poster);
       if (src && !el.querySelector("img")) {
         const im = new Image();
-        im.alt = ""; im.loading = "lazy"; im.src = src;
+        im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = src;
         im.onerror = () => im.remove();
         el.appendChild(im);
       }

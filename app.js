@@ -146,6 +146,30 @@
     const o = BY_ID[id]; if (!o) return "";
     return `<button data-open="${o.id}"><span class="dot" style="background:${phaseOf(o).color}"></span><b>${esc(o.title)}</b> <span style="color:var(--dim)">${year(o.release)}</span><i>${esc(note)}</i></button>`;
   }
+  /* where-to-watch links: JustWatch (local to the visitor's country), trailer, web search */
+  const CC = ((navigator.language || "en-US").split("-")[1] || "US").toLowerCase();
+  function watchLinks(t, st) {
+    const name = t.title.replace(/[*]/g, "");
+    const q = encodeURIComponent(name + (t.type === "film" ? " " + year(t.release) : ""));
+    const L = (href, label, cls = "") => `<a class="btn ${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+    const trailer = L(`https://www.youtube.com/results?search_query=${q}+official+trailer`, "▶ Trailer");
+    let links, note;
+    if (st.key === "upcoming") {
+      links = [trailer];
+      note = "Not out yet — expected " + fmtDate(t.release) + (t.type === "film" ? " in theaters." : ".");
+    } else if (st.key === "now") {
+      links = [L(`https://www.google.com/search?q=${q}+showtimes+near+me`, "🎟 Find showtimes", "primary"), trailer];
+      note = "Now playing in theaters. Streaming comes later.";
+    } else {
+      links = [
+        L(`https://www.justwatch.com/${CC}/search?q=${encodeURIComponent(name)}`, "📺 Where to stream", "primary"),
+        L(`https://www.google.com/search?q=watch+${q}+online`, "Search streaming"),
+        trailer
+      ];
+      note = t.group === "mcu" ? "MCU titles usually stream on Disney+ (JioHotstar in India). JustWatch shows every service in your country." : "Shows every streaming, rent and buy option in your country.";
+    }
+    return `<h4>Watch</h4><div class="watch">${links.join("")}</div><p class="watch-note">${esc(note)}</p>`;
+  }
   function openModal(id) {
     const t = BY_ID[id]; if (!t) return;
     const ph = phaseOf(t), st = statusOf(t);
@@ -166,12 +190,18 @@
     const w = Watched.has(t.id);
     modal.style.setProperty("--pc", ph.color);
     modal.innerHTML = `
-      <button class="m-close" data-close>✕</button>
-      ${posterHTML(t)}
+      <button class="m-close" data-close aria-label="Close">✕</button>
       <div class="m-body">
-        <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? "Related / multiverse" : ph.name}${t.essential ? " · ★ Key title" : ""}</div>
-        <h2 class="display">${esc(t.title)}</h2>
+        <div class="m-head">
+          ${posterHTML(t, "m-thumb")}
+          <div class="m-headtext">
+            <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? "Related / multiverse" : ph.name}${t.essential ? " · ★ Key title" : ""}</div>
+            <h2 class="display">${esc(t.title)}</h2>
+            <div class="m-sub">${year(t.release)} · ${esc(fmtRuntime(t.runtime, t))} · ${esc(t.director)}</div>
+          </div>
+        </div>
         <p class="syn">${esc(t.synopsis)}</p>
+        ${watchLinks(t, st)}
         <div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
         ${t.stones && t.stones.length ? `<h4>Infinity Stones</h4><div class="pills">${t.stones.map(s => `<span class="pill">💎 ${esc(s)}</span>`).join("")}</div>` : ""}
         ${t.intro && t.intro.length ? `<h4>Introduces / features</h4><div class="pills">${t.intro.map(s => `<span class="pill">${esc(s)}</span>`).join("")}</div>` : ""}
