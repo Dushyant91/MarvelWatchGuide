@@ -305,10 +305,16 @@ window.TITLES = [
 ];
 
 /* Projects announced but undated */
+/* announced projects with no release date yet. follows = the title it continues from */
 window.HORIZON = [
-  { title:"Shang-Chi 2", note:"In development" },
-  { title:"X-Men (MCU reboot)", note:"In development, after Secret Wars" },
-  { title:"Blade", note:"Long in development" },
-  { title:"VisionQuest", note:"Disney+ series" },
-  { title:"Armor Wars", note:"In development" }
+  { title:"VisionQuest", type:"Series", status:"Disney+ series", stage:2, follows:"wandavision",
+    blurb:"Paul Bettany returns as the white Vision, picking up threads from WandaVision." },
+  { title:"Shang-Chi 2", type:"Film", status:"In development", stage:1, follows:"shang-chi",
+    blurb:"Simu Liu's sequel, continuing the story of the Ten Rings." },
+  { title:"Armor Wars", type:"Film", status:"In development", stage:1, follows:"secret-invasion",
+    blurb:"Don Cheadle's War Machine goes after Tony Stark's technology in the wrong hands." },
+  { title:"Blade", type:"Film", status:"Long in development", stage:0, follows:"eternals",
+    blurb:"Marvel's vampire hunter reboot, first teased at the end of Eternals." },
+  { title:"X-Men", type:"Film", status:"Early development · after Secret Wars", stage:0, follows:"secret-wars",
+    blurb:"Marvel Studios' own take on the mutants, expected once the Multiverse Saga ends." }
 ];

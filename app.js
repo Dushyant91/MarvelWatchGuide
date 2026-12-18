@@ -130,7 +130,17 @@
       const k = st.key === "upcoming" ? "Expected release" : "Now in theaters";
       return `<div class="next-card" data-id="${t.id}">${posterHTML(t)}<div><div class="k">${k}</div><div class="t">${esc(t.title)}</div><div class="d">${fmtDate(t.release)} · ${esc(t.director)}</div></div></div>`;
     }).join("");
-    document.getElementById("horizon").innerHTML = HORIZON.map(h => `<span class="pill">${esc(h.title)} <span style="color:var(--dim)">· ${esc(h.note)}</span></span>`).join("");
+    const STAGES = ["Early stage", "In development", "In production"];
+    document.getElementById("horizon").innerHTML = HORIZON.map(h => {
+      const f = BY_ID[h.follows];
+      return `<article class="hz">
+        <div class="hz-top"><span class="hz-type">${esc(h.type)}</span><span class="hz-tba">Date TBA</span></div>
+        <h3 class="display">${esc(h.title)}</h3>
+        <p>${esc(h.blurb)}</p>
+        <div class="hz-stage" title="${STAGES[h.stage]}"><i class="${h.stage >= 0 ? "on" : ""}"></i><i class="${h.stage >= 1 ? "on" : ""}"></i><i class="${h.stage >= 2 ? "on" : ""}"></i><span>${esc(h.status)}</span></div>
+        ${f ? `<button class="hz-follow" data-open="${f.id}">Follows <b>${esc(f.title)}</b> →</button>` : ""}
+      </article>`;
+    }).join("");
   }
 
   function renderProgress() {
