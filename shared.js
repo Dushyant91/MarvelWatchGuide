@@ -285,7 +285,7 @@
         ctx.globalAlpha = 1 - d.age / d.life; ctx.fillStyle = d.c; ctx.fillRect(d.x, d.y, d.s, d.s);
       }
       ctx.globalAlpha = 1;
-      if (p < 1 || parts.length) requestAnimationFrame(tick); else { cv.remove(); done(); }
+      if (cv.isConnected && (p < 1 || parts.length)) requestAnimationFrame(tick); else { cv.remove(); done(); }
     }
     if (document.startViewTransition) {
       // Safari/WebKit (and so every iPhone browser) can cut the transition short when the
@@ -312,6 +312,9 @@
       if (busy || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTheme(next); return; }
       busy = true;
       setTimeout(() => (busy = false), 2600); // never stay locked if the browser pauses animations
+      // clear anything left from the previous snap: two layers with the same transition name
+      // make the browser cancel the animation (that was the "every other time" skip)
+      document.querySelectorAll(".snap-stage, .snap-dust").forEach(e => e.remove());
       themeBtn.classList.remove("snap"); void themeBtn.offsetWidth; themeBtn.classList.add("snap");
       // a big gauntlet appears and snaps on screen: cores light, thumb and middle finger press, SNAP
       const stage = document.createElement("div");
