@@ -288,6 +288,35 @@
   document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => { state.view = b.dataset.v; render(); });
   document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { state[b.dataset.f] = !state[b.dataset.f]; render(); });
   document.getElementById("q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); render(); };
+  /* progress backup / restore + live sync between tabs */
+  window.addEventListener("watched-change", () => {
+    const openId = bg.classList.contains("open") && location.hash.slice(1);
+    render();
+    if (openId && BY_ID[openId]) { const y = modal.scrollTop; openModal(openId); modal.scrollTop = y; }
+    fillBackup();
+  });
+  const box = document.getElementById("backupBox"), linkIn = document.getElementById("backupLink"), msg = document.getElementById("backupMsg");
+  const backupURL = () => location.origin + location.pathname + "#progress=" + Watched.code();
+  function fillBackup() { if (!box.hidden) linkIn.value = backupURL(); }
+  document.getElementById("backupW").onclick = () => { box.hidden = !box.hidden; msg.textContent = ""; fillBackup(); };
+  document.getElementById("copyLink").onclick = async () => {
+    linkIn.select();
+    try { await navigator.clipboard.writeText(linkIn.value); msg.textContent = "Copied. Save it in your notes or send it to yourself."; }
+    catch (e) { document.execCommand && document.execCommand("copy"); msg.textContent = "Link selected. Copy it and keep it somewhere safe."; }
+  };
+  document.getElementById("restoreBtn").onclick = () => {
+    const n = Watched.importCode(document.getElementById("restoreIn").value);
+    msg.textContent = n < 0 ? "That doesn't look like a backup link or code." : n === 0 ? "Nothing new — those titles were already marked." : `Restored ${n} title${n > 1 ? "s" : ""}.`;
+  };
+  // opening a backup link restores it
+  const pm = location.hash.match(/^#progress=([A-Za-z0-9_-]+)/);
+  if (pm) {
+    const n = Watched.importCode(pm[1]);
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => alert(n > 0 ? `Restored ${n} watched title${n > 1 ? "s" : ""} from your backup link.` : "Your watched list already had everything in that backup link."), 300);
+  }
+  if (location.protocol === "file:") console.warn("Opened as a local file: some phone browsers don't keep saved progress for local files. Use the GitHub Pages link instead.");
+
   document.getElementById("resetW").onclick = () => { if (confirm("Clear all watched marks?")) { Watched.clear(); render(); } };
 
   renderStats();

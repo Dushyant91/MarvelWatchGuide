@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multiverse Watch Guide — Marvel in watch order</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <nav class="nav">
@@ -23,7 +23,13 @@
     <p class="lead">From Captain America in 1942 to Avengers: Doomsday and Secret Wars — every MCU film and series, plus the X-Men, Spider-Man and other multiverse films they pull in. Tap any title for details and connections.</p>
     <div class="stats" id="stats"></div>
     <div class="next-up" id="nextUp"></div>
-    <div class="progress"><span id="progText">0 watched</span><div class="bar"><i id="progBar"></i></div><button class="linkbtn" id="resetW">Reset</button></div>
+    <div class="progress"><span id="progText">0 watched</span><div class="bar"><i id="progBar"></i></div><button class="linkbtn" id="backupW" title="Save or restore your watched list">Backup</button><button class="linkbtn" id="resetW">Reset</button></div>
+    <div class="backup" id="backupBox" hidden>
+      <p><b>Your progress is saved in this browser automatically.</b> It is lost only if you clear site data or use a private window. To keep a copy, or move it to another phone or browser, save this link and open it there:</p>
+      <div class="backup-row"><input id="backupLink" readonly><button class="btn primary" id="copyLink">Copy link</button></div>
+      <div class="backup-row"><input id="restoreIn" placeholder="Paste a backup link or code to restore"><button class="btn" id="restoreBtn">Restore</button></div>
+      <p class="backup-msg" id="backupMsg"></p>
+    </div>
   </div>
 </header>
 
@@ -57,8 +63,8 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=14"></script>
-<script src="shared.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="data.js?v=15"></script>
+<script src="shared.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

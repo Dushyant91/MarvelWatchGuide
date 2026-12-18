@@ -43,14 +43,82 @@
   window.phaseOf = t => PHASES[t.phase];
   window.esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  /* ---------- watched progress (localStorage) ---------- */
+  /* ---------- watched progress ----------
+     Saved in localStorage AND mirrored to IndexedDB (restores if one is wiped).
+     Always re-read before writing, so two open tabs never overwrite each other,
+     and every tab re-syncs when it becomes visible again. */
   const WKEY = "mwg-watched";
-  let watched = new Set(JSON.parse(localStorage.getItem(WKEY) || "[]"));
+  const readLS = () => { try { return JSON.parse(localStorage.getItem(WKEY) || "[]").filter(id => BY_ID[id]); } catch (e) { return []; } };
+  let watched = new Set(readLS());
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open("mwg", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    return {
+      get: k => open().then(db => new Promise(res => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); })).catch(() => undefined),
+      set: (k, v) => open().then(db => db.transaction("kv", "readwrite").objectStore("kv").put(v, k)).catch(() => {})
+    };
+  })();
+  const changed = () => window.dispatchEvent(new Event("watched-change"));
+  function save() {
+    const arr = [...watched];
+    try { localStorage.setItem(WKEY, JSON.stringify(arr)); } catch (e) {}
+    idb.set(WKEY, arr);
+  }
+  function resync() {
+    const fresh = new Set(readLS());
+    if (fresh.size !== watched.size || [...fresh].some(id => !watched.has(id))) { watched = fresh; changed(); }
+  }
+  // restore from the IndexedDB copy if localStorage lost it (cleared site data, Safari clean-up, etc.)
+  idb.get(WKEY).then(arr => {
+    if (!Array.isArray(arr)) { if (watched.size) save(); return; }
+    const before = watched.size;
+    arr.filter(id => BY_ID[id]).forEach(id => watched.add(id));
+    if (watched.size !== before) { save(); changed(); } else if (arr.length !== watched.size) save();
+  });
+  // ask the browser not to evict our storage when space runs low
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  window.addEventListener("storage", e => { if (e.key === WKEY) resync(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) resync(); });
+  window.addEventListener("pageshow", resync);
+
+  // compact backup code: one bit per title, base64url
+  const toCode = set => {
+    const bytes = new Uint8Array(Math.ceil(TITLES.length / 8));
+    TITLES.forEach((t, i) => { if (set.has(t.id)) bytes[i >> 3] |= 1 << (i & 7); });
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  const fromCode = code => {
+    const b = atob(code.replace(/-/g, "+").replace(/_/g, "/")), out = [];
+    TITLES.forEach((t, i) => { if ((b.charCodeAt(i >> 3) || 0) & (1 << (i & 7))) out.push(t.id); });
+    return out;
+  };
+
   window.Watched = {
     has: id => watched.has(id),
-    toggle(id) { watched.has(id) ? watched.delete(id) : watched.add(id); localStorage.setItem(WKEY, JSON.stringify([...watched])); },
+    toggle(id) {
+      // start from the freshest saved copy, in case another tab changed it
+      let raw = null; try { raw = localStorage.getItem(WKEY); } catch (e) {}
+      if (raw !== null) watched = new Set(readLS());
+      watched.has(id) ? watched.delete(id) : watched.add(id);
+      save(); changed();
+    },
     all: () => watched,
-    clear() { watched = new Set(); localStorage.setItem(WKEY, "[]"); }
+    clear() { watched = new Set(); save(); changed(); },
+    code: () => toCode(watched),
+    /* merge titles from a backup code or link; returns how many were added */
+    importCode(text) {
+      const m = String(text).trim().match(/(?:progress=)?([A-Za-z0-9_-]+)$/);
+      if (!m) return -1;
+      let ids; try { ids = fromCode(m[1]); } catch (e) { return -1; }
+      const before = watched.size;
+      ids.forEach(id => watched.add(id));
+      save(); changed();
+      return watched.size - before;
+    }
   };
 
   /* ---------- posters from Wikipedia page thumbnails ---------- */
