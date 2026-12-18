@@ -89,8 +89,14 @@
         const L = e.soft ? 170 : 140, f = (d - L) * (e.soft ? 0.004 : 0.008);
         e.s.vx += dx / d * f; e.s.vy += dy / d * f; e.d.vx -= dx / d * f; e.d.vy -= dy / d * f;
       });
-      // gentle pull: older titles drift left, newer right — reads like a timeline web
-      vis.forEach(n => { n.vx += ((dnum(n.t.release) - 2016) * 55 - n.x) * 0.0016; n.vy += -n.y * 0.0022; });
+      // gentle pull: older titles drift left and newer right, like a timeline web.
+      // On tall portrait screens (phones) the time axis runs top → bottom instead, so the web fills the screen.
+      const tall = H > W * 1.15;
+      vis.forEach(n => {
+        const tpos = (dnum(n.t.release) - 2016) * 55;
+        if (tall) { n.vy += (tpos * 0.85 - n.y) * 0.0016; n.vx += -n.x * 0.0026; }
+        else { n.vx += (tpos - n.x) * 0.0016; n.vy += -n.y * 0.0022; }
+      });
     } else {
       vis.forEach(n => { n.vx += (n.gx - n.x) * 0.07; n.vy += (n.gy - n.y) * 0.07; });
     }
@@ -126,8 +132,16 @@
     const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
     cv.width = W * DPR; cv.height = H * DPR;
   }
-  window.addEventListener("resize", resize);
+  let wasTall = null;
+  window.addEventListener("resize", () => {
+    resize();
+    // phone rotated: let the web re-settle along the new axis, then re-fit
+    const tall = H > W * 1.15;
+    if (wasTall !== null && tall !== wasTall && opts.layout === "web") { heat = 1; setTimeout(() => { if (!selected) fit(); }, 1500); }
+    wasTall = tall;
+  });
   resize();
+  wasTall = H > W * 1.15;
 
   const toScreen = (x, y) => [(x - cam.x) * cam.k + W / 2, (y - cam.y) * cam.k + H / 2];
   const toWorld = (sx, sy) => [(sx - W / 2) / cam.k + cam.x, (sy - H / 2) / cam.k + cam.y];
@@ -295,7 +309,7 @@
     return { left: withHud && W > 900 ? 370 : 0, right: open ? 390 : 0, top: 0, bottom: 0 };
   }
   let follow = null, followUntil = 0;
-  const centerOn = n => { cam.tk = Math.max(cam.tk, 0.9); follow = n; followUntil = Infinity; }; // keeps following until the user pans or zooms
+  const centerOn = n => { cam.tk = Math.max(cam.tk, W <= 760 ? 0.75 : 0.9); follow = n; followUntil = Infinity; }; // keeps following until the user pans or zooms
 
   /* ---------- panel ---------- */
   function openPanel(n) {
