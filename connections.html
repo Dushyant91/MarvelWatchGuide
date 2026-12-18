@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connections Map — Multiverse Watch Guide</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=14">
 <style>
   html, body { height: 100%; overflow: hidden; }
   #stage { position: fixed; inset: 57px 0 0 0; }
-  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas.dragging { cursor: grabbing; }
   canvas.hovering { cursor: pointer; }
   .hud { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 340px; pointer-events: none; }
@@ -44,7 +44,38 @@
   .zoom button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass2); font-size: 17px; }
   :root[data-theme="light"] .hud h1, :root[data-theme="light"] .hud p { text-shadow: none; }
   :root[data-theme="light"] .panel { background: rgba(255,255,255,.95); }
-  @media (max-width: 760px) { .panel { width: auto; left: 16px; top: auto; height: 60%; transform: translateY(110%); } .hud { max-width: none; right: 16px; } .legend { display: none; } }
+  .p-head { display: none; }
+  @media (max-width: 760px) {
+    #stage { top: 53px; }
+    /* compact HUD: only the layout switch, filters and search */
+    .hud { top: 8px; left: 8px; right: 8px; max-width: none; gap: 6px; }
+    .hud h1, .hud > p, .legend { display: none; }
+    .ctrl { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+    .ctrl::-webkit-scrollbar { display: none; }
+    .ctrl .seg, .ctrl .chip-toggle { flex: none; }
+    .ctrl .seg button, .ctrl .chip-toggle { font-size: 12px; padding: 6px 10px; white-space: nowrap; }
+    .find { padding: 7px 12px; }
+    .zoom { left: auto; right: 8px; bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; }
+    .zoom button { width: 34px; height: 34px; }
+    /* details panel becomes a bottom sheet: small peek, tap to expand */
+    .panel { background: var(--bg2); left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: 104px; overflow: hidden; border-radius: 16px;
+      transform: translateY(130%); transition: transform .35s cubic-bezier(.2,.9,.3,1), max-height .35s ease; }
+    .panel.open { transform: none; }
+    .panel.full { max-height: 72%; overflow-y: auto; overscroll-behavior: contain; }
+    .panel > .poster { display: none; }
+    .p-head { display: flex; gap: 12px; align-items: center; padding: 10px 48px 10px 10px; cursor: pointer; position: sticky; top: 0; z-index: 2; background: var(--bg2); }
+    .p-head .p-thumb { width: 56px; flex: none; border-radius: 8px; }
+    .p-head .poster-art span { font-size: 9px; } .p-head .poster-art small { display: none; }
+    .p-headtext { min-width: 0; }
+    .p-head h3 { margin: 1px 0 2px; font-size: 24px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-head small { color: var(--muted); font-size: 12px; }
+    .p-head .more, .p-head .less { color: var(--text); font-weight: 700; }
+    .p-head .less, .panel.full .p-head .more { display: none; }
+    .panel.full .p-head .less { display: inline; }
+    .pbody { padding-top: 4px; }
+    .pbody > .m-kicker, .pbody > h2 { display: none; }
+    .panel .m-close { top: 10px; right: 10px; width: 32px; height: 32px; }
+  }
 </style>
 </head>
 <body>
@@ -83,8 +114,8 @@
   <aside class="panel" id="panel"></aside>
 </div>
 
-<script src="data.js?v=11"></script>
-<script src="shared.js?v=11"></script>
-<script src="web.js?v=11"></script>
+<script src="data.js?v=14"></script>
+<script src="shared.js?v=14"></script>
+<script src="web.js?v=14"></script>
 </body>
 </html>

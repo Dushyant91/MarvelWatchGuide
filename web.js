@@ -137,7 +137,11 @@
   let time = 0;
   function draw() {
     time += 1 / 60;
-    if (follow && time < followUntil) { cam.tx = follow.x + (W > 760 ? 190 / cam.tk : 0); cam.ty = follow.y + (W > 760 ? 0 : H * 0.28 / cam.tk); } else follow = null;
+    if (follow && time < followUntil) {
+      const I = insets(false);
+      cam.tx = follow.x - (I.left - I.right) / 2 / cam.tk;
+      cam.ty = follow.y - (I.top - I.bottom) / 2 / cam.tk;
+    } else follow = null;
     cam.x += (cam.tx - cam.x) * 0.12; cam.y += (cam.ty - cam.y) * 0.12; cam.k += (cam.tk - cam.k) * 0.12;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const g = ctx.createRadialGradient(W * .3, H * .2, 0, W * .5, H * .5, Math.max(W, H));
@@ -267,17 +271,31 @@
     const pos = n => opts.layout === "web" ? [n.x, n.y] : [n.gx, n.gy];
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     vis.forEach(n => { const [x, y] = pos(n); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-    const pad = 70;
-    // usable screen area: right of the HUD, left of the details panel
-    const left = W > 900 ? 370 : 0, right = panel.classList.contains("open") && W > 760 ? 390 : 0;
-    const aw = Math.max(200, W - left - right);
-    const k = Math.max(0.15, Math.min(1.4, Math.min(aw / (x1 - x0 + pad * 2), H / (y1 - y0 + pad * 2))));
+    const pad = W > 760 ? 70 : 30;
+    const I = insets(true);
+    const aw = Math.max(160, W - I.left - I.right), ah = Math.max(160, H - I.top - I.bottom);
+    const k = Math.max(0.12, Math.min(1.4, Math.min(aw / (x1 - x0 + pad * 2), ah / (y1 - y0 + pad * 2))));
     cam.tk = k;
-    cam.tx = (x0 + x1) / 2 - (left - right) / 2 / k;
-    cam.ty = (y0 + y1) / 2;
+    cam.tx = (x0 + x1) / 2 - (I.left - I.right) / 2 / k;
+    cam.ty = (y0 + y1) / 2 - (I.top - I.bottom) / 2 / k;
+    // phones: a timeline squeezed to the screen width is unreadable, so zoom in and start at its left end (swipe to scroll)
+    if (MOBILE() && opts.layout !== "web") {
+      const kk = Math.max(0.45, Math.min(0.8, ah / (y1 - y0 + pad * 2)));
+      cam.tk = kk;
+      cam.tx = x0 - pad + W / 2 / kk;
+      cam.ty = (y0 + y1) / 2 - (I.top - I.bottom) / 2 / kk;
+    }
+  }
+  /* screen space covered by the HUD and the details panel (px) */
+  const MOBILE = () => W <= 760;
+  const hudEl = document.querySelector(".hud");
+  function insets(withHud) {
+    const open = panel.classList.contains("open");
+    if (MOBILE()) return { left: 0, right: 0, top: hudEl.offsetHeight + 12, bottom: open ? panel.offsetHeight + 12 : 12 };
+    return { left: withHud && W > 900 ? 370 : 0, right: open ? 390 : 0, top: 0, bottom: 0 };
   }
   let follow = null, followUntil = 0;
-  const centerOn = n => { cam.tk = Math.max(cam.tk, 0.9); follow = n; followUntil = time + 4; };
+  const centerOn = n => { cam.tk = Math.max(cam.tk, 0.9); follow = n; followUntil = Infinity; }; // keeps following until the user pans or zooms
 
   /* ---------- panel ---------- */
   function openPanel(n) {
@@ -290,8 +308,16 @@
     });
     const row = m => `<button data-node="${m.t.id}"><span class="dot" style="background:${m.color}"></span>${esc(m.t.title)} <span style="color:var(--dim);margin-left:auto">${year(m.t.release)}</span></button>`;
     panel.innerHTML = `
-      <button class="m-close" data-closep>✕</button>
+      <button class="m-close" data-closep aria-label="Close">✕</button>
       ${posterHTML(t)}
+      <div class="p-head" data-sheet>
+        ${posterHTML(t, "p-thumb")}
+        <div class="p-headtext">
+          <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? esc(t.universe) : ph.name}</div>
+          <h3 class="display">${esc(t.title)}</h3>
+          <small>${year(t.release)} · ${fmtRuntime(t.runtime, t)} · <span class="more">Details ▲</span><span class="less">Show map ▼</span></small>
+        </div>
+      </div>
       <div class="pbody">
         <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? esc(t.universe) : ph.name}</div>
         <h2 class="display">${esc(t.title)}</h2>
@@ -313,9 +339,10 @@
     panel.classList.add("open");
     history.replaceState(null, "", "#" + t.id);
   }
-  function closePanel() { selected = null; focusSets(hover); panel.classList.remove("open"); history.replaceState(null, "", location.pathname); }
+  function closePanel() { selected = null; follow = null; focusSets(hover); panel.classList.remove("open", "full"); history.replaceState(null, "", location.pathname); }
   panel.addEventListener("click", e => {
     if (e.target.closest("[data-closep]")) return closePanel();
+    if (e.target.closest("[data-sheet]")) { panel.classList.toggle("full"); panel.scrollTop = 0; if (selected) centerOn(selected); return; }
     const b = e.target.closest("[data-node]");
     if (b) { const n = N[b.dataset.node]; openPanel(n); centerOn(n); }
   });
@@ -328,13 +355,31 @@
     nodes.filter(visible).forEach(n => { const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 4 / cam.k && d < bd) { bd = d; best = n; } });
     return best;
   }
+  /* two-finger pinch zoom (touch) */
+  const pts = new Map(); let pinch = null;
+  const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   cv.addEventListener("pointerdown", e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      drag.on = false; drag.node = null; drag.moved = true; follow = null;
+      const [a, b] = [...pts.values()], r = cv.getBoundingClientRect();
+      pinch = { d: pdist(), k: cam.k, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top };
+      pinch.w = toWorld(pinch.mx, pinch.my);
+      return;
+    }
     const r = cv.getBoundingClientRect();
     drag.on = true; drag.moved = false; drag.sx = e.clientX; drag.sy = e.clientY;
     drag.node = pick(e.clientX - r.left, e.clientY - r.top);
     cv.setPointerCapture(e.pointerId); cv.classList.add("dragging");
   });
   cv.addEventListener("pointermove", e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) {
+      const k = Math.max(0.12, Math.min(3, pinch.k * pdist() / pinch.d));
+      cam.k = cam.tk = k;
+      cam.tx = cam.x = pinch.w[0] - (pinch.mx - W / 2) / k; cam.ty = cam.y = pinch.w[1] - (pinch.my - H / 2) / k;
+      return;
+    }
     const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
     if (drag.on) {
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
@@ -354,8 +399,13 @@
       tip.style.left = Math.min(sx + 16, W - 270) + "px"; tip.style.top = sy + 16 + "px";
     } else tip.style.display = "none";
   });
+  const endPt = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  cv.addEventListener("pointercancel", e => { endPt(e); drag.on = false; drag.node = null; });
   cv.addEventListener("pointerup", e => {
+    const wasPinch = pts.size > 1 || pinch;
+    endPt(e);
     cv.classList.remove("dragging");
+    if (wasPinch) { drag.on = false; drag.node = null; return; }
     if (!drag.moved) {
       if (drag.node) openPanel(drag.node); else if (selected) closePanel();
     }
@@ -413,6 +463,7 @@
   [1200, 2600, 4500, 7000].forEach(ms => setTimeout(() => { if (!userMoved && !selected) fit(); }, ms));
   const hashId = location.hash.slice(1);
   if (N[hashId]) setTimeout(() => { openPanel(N[hashId]); centerOn(N[hashId]); }, 2000);
-  window.MAP = { N, cam, opts };
+  // debug handle: MAP.tick(n) advances the animation n frames (useful when the tab is in the background)
+  window.MAP = { N, cam, opts, tick: n => { for (let i = 0; i < n; i++) { step(); draw(); } } };
   loop();
 })();
