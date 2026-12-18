@@ -43,7 +43,6 @@
   /* "only light" stops browsers' forced-dark modes from re-darkening the light theme */
   color-scheme: only light;
 }
-html { transition: background .3s; }
 .theme-btn { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; margin-left: 6px; cursor: pointer; }
 .theme-btn:hover { border-color: #e8b23a; }
 .theme-btn svg { overflow: visible; transform-origin: 50% 80%; }
@@ -115,7 +114,7 @@ html { transition: background .3s; }
 ::view-transition-old(snap-dust) { display: none; }
 @media (prefers-reduced-motion: reduce) { .theme-btn *, .theme-btn svg, .theme-btn::after, .snap-stage, .snap-stage * { animation: none !important; } .snap-stage { display: none; } }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, Segoe UI, sans-serif; }
+html, body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, Segoe UI, sans-serif; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .display { font-family: "Bebas Neue", Impact, sans-serif; letter-spacing: .02em; font-weight: 400; }

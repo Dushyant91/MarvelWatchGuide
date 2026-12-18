@@ -256,13 +256,19 @@
     const J = Math.min(1, W / 900); // smaller ragged edge on narrow screens
     const edge = (p, i) => W + 110 - p * (W + 220) + (jit[i] - 0.5) * 120 * J + Math.sin(i * 1.9 + p * 8) * 28 * J;
     const clampX = x => Math.min(W, Math.max(0, x));
-    const frames = [];
+    // the sweep is a real CSS animation (generated keyframes), so every browser keeps the
+    // view transition alive for its full length; script-driven animations got cut short on phones
+    const kf = [];
     for (let f = 0; f <= 30; f++) {
       const p = f / 30, pts = [`${W}px 0px`];
       for (let i = 0; i <= ROWS; i++) pts.push(`${clampX(edge(p, i)).toFixed(1)}px ${(i * H / ROWS).toFixed(1)}px`);
       pts.push(`${W}px ${H}px`);
-      frames.push({ clipPath: `polygon(${pts.join(",")})` });
+      kf.push(`${(p * 100).toFixed(2)}% { clip-path: polygon(${pts.join(",")}); }`);
     }
+    const css = document.createElement("style");
+    css.textContent = `@keyframes snap-sweep { ${kf.join(" ")} }
+      ::view-transition-new(root) { animation: snap-sweep ${DUR}ms linear both !important; }
+      ::view-transition-group(root) { animation-duration: ${DUR}ms !important; }`;
     const parts = [], start = performance.now(), rate = Math.round(60 * Math.max(0.6, H / 800));
     function tick(now) {
       const p = Math.min(1, (now - start) / DUR);
@@ -282,14 +288,17 @@
       if (p < 1 || parts.length) requestAnimationFrame(tick); else { cv.remove(); done(); }
     }
     if (document.startViewTransition) {
+      // Safari/WebKit (and so every iPhone browser) can cut the transition short when the
+      // page's color-scheme flips mid-transition, so hold it at the old value until the sweep ends
+      const root = document.documentElement;
+      root.style.colorScheme = getComputedStyle(root).colorScheme;
+      document.head.appendChild(css);
       const vt = document.startViewTransition(applyNew);
-      let left = 2; const fin = () => { if (--left === 0) done(); };
-      const doneDust = done; done = fin; // finish when BOTH the dust and the sweep are over
-      vt.finished.then(fin, fin);
-      vt.ready.then(() => {
-        document.documentElement.animate(frames, { duration: DUR, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(root)" });
-        requestAnimationFrame(tick);
-      }).catch(() => { cv.remove(); doneDust(); });
+      const doneAll = done; let left = 2;
+      const fin = () => { if (--left === 0) doneAll(); }; // finish when BOTH the dust and the sweep are over
+      done = fin;
+      vt.finished.finally(() => { root.style.removeProperty("color-scheme"); css.remove(); }).then(fin, fin);
+      vt.ready.then(() => requestAnimationFrame(tick)).catch(() => { cv.remove(); fin(); });
     } else { applyNew(); requestAnimationFrame(tick); }
   }
 
