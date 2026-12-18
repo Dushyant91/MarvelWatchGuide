@@ -294,10 +294,12 @@
     themeBtn.innerHTML = gauntletSVG("ig-icon");
     let busy = false;
     themeBtn.onclick = () => {
-      if (busy) return; busy = true;
       const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
       const next = cur === "light" ? "dark" : "light";
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTheme(next); busy = false; return; }
+      // a tap during an animation (or with reduced motion) still switches, just without the show
+      if (busy || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTheme(next); return; }
+      busy = true;
+      setTimeout(() => (busy = false), 2600); // never stay locked if the browser pauses animations
       themeBtn.classList.remove("snap"); void themeBtn.offsetWidth; themeBtn.classList.add("snap");
       // a big gauntlet appears and snaps on screen: cores light, thumb and middle finger press, SNAP
       const stage = document.createElement("div");
@@ -305,7 +307,10 @@
       stage.innerHTML = `<div class="snap-glow"></div>${gauntletSVG("ig-big")}`;
       document.body.appendChild(stage);
       // the snap lands at ~64% of the 1.45s stage animation; the old theme turns to dust right then
-      setTimeout(() => snapDust(cur, () => setTheme(next), () => (busy = false)), 900);
+      setTimeout(() => {
+        if (document.documentElement.dataset.theme !== cur) return; // already switched by a quick second tap
+        try { snapDust(cur, () => setTheme(next), () => {}); } catch (e) { setTheme(next); }
+      }, 900);
       setTimeout(() => stage.remove(), 1700);
       setTimeout(() => themeBtn.classList.remove("snap"), 1500);
     };

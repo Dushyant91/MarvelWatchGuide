@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>Multiverse Watch Guide — Marvel in watch order</title>
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
 <nav class="nav">
@@ -68,8 +71,8 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=26"></script>
-<script src="shared.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="data.js?v=28"></script>
+<script src="shared.js?v=28"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
