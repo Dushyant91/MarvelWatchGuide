@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiverse Watch Guide — Marvel in watch order</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Watch List</a>
+    <a href="connections.html">Connections Map</a>
+    <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1 class="display">Every Marvel story,<br><em>in the order to watch it.</em></h1>
+    <p class="lead">From Captain America in 1942 to Avengers: Doomsday and Secret Wars — every MCU film and series, plus the X-Men, Spider-Man and other multiverse films they pull in. Tap any title for details and connections.</p>
+    <div class="stats" id="stats"></div>
+    <div class="next-up" id="nextUp"></div>
+    <div class="progress"><span id="progText">0 watched</span><div class="bar"><i id="progBar"></i></div><button class="linkbtn" id="resetW">Reset</button></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="seg" id="orderSeg">
+      <button data-v="story" class="on">Story order</button>
+      <button data-v="release">Release order</button>
+    </div>
+    <button class="chip-toggle on" data-f="film">Films</button>
+    <button class="chip-toggle on" data-f="series">Series &amp; specials</button>
+    <button class="chip-toggle" data-f="related">Multiverse / X-Men / Sony</button>
+    <button class="chip-toggle" data-f="essential">★ Essential only</button>
+    <div class="seg" id="viewSeg">
+      <button data-v="grid" class="on">Grid</button>
+      <button data-v="list">List</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Search title, hero, director…">
+  </div>
+</div>
+
+<main id="main"></main>
+
+<footer>
+  <div class="in">
+    <b style="color:var(--muted)">On the horizon (no dates yet)</b>
+    <div class="horizon" id="horizon"></div>
+    Unofficial fan-made guide. Posters are page thumbnails loaded from Wikipedia. Details for unreleased titles may change. Watched progress is saved only in this browser.
+  </div>
+</footer>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+
+<script src="data.js?v=6"></script>
+<script src="shared.js?v=6"></script>
+<script src="app.js?v=6"></script>
+</body>
+</html>

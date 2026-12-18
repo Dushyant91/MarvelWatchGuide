@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connections Map — Multiverse Watch Guide</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
+<link rel="stylesheet" href="styles.css?v=6">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  #stage { position: fixed; inset: 57px 0 0 0; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+  canvas.hovering { cursor: pointer; }
+  .hud { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 340px; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  .hud h1 { margin: 0; font-size: 40px; line-height: .95; text-shadow: 0 2px 20px #000; }
+  .hud p { margin: 0; color: var(--muted); font-size: 13px; text-shadow: 0 1px 8px #000; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 8px; }
+  .legend { background: var(--glass2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12px; display: grid; gap: 5px; backdrop-filter: blur(8px); }
+  .legend div { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .legend .ln { width: 22px; height: 3px; border-radius: 2px; }
+  .find { background: var(--glass2); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--text); font: inherit; font-size: 13px; width: 100%; }
+  .panel { position: absolute; top: 16px; right: 16px; bottom: 16px; width: 360px; background: var(--glass2); border: 1px solid var(--line); border-radius: 16px;
+    backdrop-filter: blur(12px); overflow: auto; transform: translateX(400px); transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+  .panel.open { transform: none; }
+  .panel .poster { aspect-ratio: 16/10; border-radius: 16px 16px 0 0; }
+  .panel .poster img { object-position: center 20%; }
+  .panel .poster-art span { font-size: 34px; }
+  .pbody { padding: 16px 18px 20px; }
+  .pbody h2 { font-size: 34px; line-height: .95; margin: 4px 0 8px; }
+  .pbody p { color: var(--text2); font-size: 14px; margin: 8px 0; }
+  .pbody h4 { margin: 16px 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .pbody .facts { grid-template-columns: 1fr 1fr; margin: 12px 0; }
+  .chain { counter-reset: c; display: grid; gap: 4px; }
+  .chain button { text-align: left; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; font-size: 13px; }
+  .chain button::before { counter-increment: c; content: counter(c); color: var(--dim); font-size: 11px; width: 16px; }
+  .chain .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .tip { position: absolute; pointer-events: none; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 13px; display: none; max-width: 260px; }
+  .tip b { display: block; }
+  .tip span { color: var(--muted); font-size: 12px; }
+  .zoom { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 6px; }
+  .zoom button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass2); font-size: 17px; }
+  :root[data-theme="light"] .hud h1, :root[data-theme="light"] .hud p { text-shadow: none; }
+  :root[data-theme="light"] .panel { background: rgba(255,255,255,.95); }
+  @media (max-width: 760px) { .panel { width: auto; left: 16px; top: auto; height: 60%; transform: translateY(110%); } .hud { max-width: none; right: 16px; } .legend { display: none; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
+  <div class="nav-links">
+    <a href="index.html">Watch List</a>
+    <a href="connections.html" class="active">Connections Map</a>
+    <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+  </div>
+</nav>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <h1 class="display">How it all connects</h1>
+    <p>Every line is a story link — glowing pulses flow from a title to the ones that build on it. Hover to trace, click for the full "watch before" chain. Drag to pan, scroll to zoom.</p>
+    <div class="ctrl">
+      <div class="seg" id="layoutSeg">
+        <button data-v="web" class="on">Web</button>
+        <button data-v="timeline">Release timeline</button>
+        <button data-v="story">Story timeline</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <button class="chip-toggle on" data-f="series">Series</button>
+      <button class="chip-toggle on" data-f="related">Multiverse films</button>
+      <button class="chip-toggle on" data-f="flow">Animated flow</button>
+    </div>
+    <input class="find" id="find" type="search" placeholder="Find a title…" list="titles">
+    <datalist id="titles"></datalist>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="tip" id="tip"></div>
+  <div class="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit" title="Fit">⤢</button></div>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script src="data.js?v=6"></script>
+<script src="shared.js?v=6"></script>
+<script src="web.js?v=6"></script>
+</body>
+</html>

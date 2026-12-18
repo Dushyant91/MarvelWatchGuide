@@ -1,0 +1,225 @@
+(function () {
+  const state = { order: "story", view: "grid", film: true, series: true, related: false, essential: false, q: "" };
+  const saved = JSON.parse(localStorage.getItem("mwg-ui") || "{}");
+  Object.assign(state, saved, { q: "" });
+
+  const ERAS = [
+    [2, "The Past", "1942 – 1995"],
+    [6, "The Heroes Arrive", "2008 – 2011"],
+    [14, "Assembled", "2012 – 2015"],
+    [23, "Civil War to Endgame", "2016 – 2023"],
+    [37, "After the Blip", "2023 – 2025"],
+    [54, "The Multiverse Breaks Open", "2025 – 2027"],
+    [999, "Doomsday & Beyond", "2027 →"]
+  ];
+  const ERA_COLORS = ["#e23636", "#f28c28", "#f5c518", "#2fbf71", "#2d9cdb", "#9b51e0", "#ff4fa3"];
+
+  const mcu = TITLES.filter(t => t.group === "mcu");
+  const storySeq = [...mcu].sort((a, b) => a.chrono - b.chrono);
+  const releaseSeq = [...mcu].sort((a, b) => a.release.localeCompare(b.release));
+  const related = TITLES.filter(t => t.group === "related").sort((a, b) => a.release.localeCompare(b.release));
+
+  /* full story sequence with related titles slotted just before the title they prepare for */
+  function fullStory() {
+    const out = [];
+    storySeq.forEach(t => {
+      related.filter(r => r.before === t.id).forEach(r => out.push(r));
+      out.push(t);
+    });
+    return out;
+  }
+
+  function passes(t) {
+    if (t.group === "related" && !state.related) return false;
+    if (t.type === "film" && !state.film && t.group === "mcu") return false;
+    if (t.type !== "film" && !state.series) return false;
+    if (state.essential && !t.essential) return false;
+    if (state.q) {
+      const hay = (t.title + " " + t.director + " " + (t.intro || []).join(" ") + " " + (t.universe || "") + " " + t.synopsis).toLowerCase();
+      if (!hay.includes(state.q)) return false;
+    }
+    return true;
+  }
+
+  /* numbered sequence used for the modal's prev/next and the card numbers */
+  let seq = [];
+
+  function sections() {
+    if (state.order === "story") {
+      const list = (state.related ? fullStory() : storySeq).filter(passes);
+      seq = list;
+      const groups = ERAS.map((e, i) => ({ title: e[1], sub: "In-universe " + e[2], color: ERA_COLORS[i], items: [] }));
+      list.forEach(t => {
+        const anchor = t.group === "related" ? BY_ID[t.before] : t;
+        const gi = ERAS.findIndex(e => anchor.chrono <= e[0]);
+        groups[gi].items.push(t);
+      });
+      return groups;
+    }
+    const list = releaseSeq.filter(passes);
+    const groups = [1, 2, 3, 4, 5, 6].map(p => ({ title: PHASES[p].name, sub: PHASES[p].saga, color: PHASES[p].color, items: list.filter(t => t.phase === p) }));
+    const rel = related.filter(passes);
+    if (rel.length) groups.unshift({ title: "Multiverse & Legacy Films", sub: "Outside the MCU, but they connect", color: PHASES[0].color, items: rel });
+    seq = groups.flatMap(g => g.items);
+    return groups;
+  }
+
+  function card(t, n) {
+    const st = statusOf(t);
+    const ph = phaseOf(t);
+    const w = Watched.has(t.id);
+    const tags = [];
+    if (t.group === "related") tags.push(`<span class="tag rel">${esc(t.universe)}</span>`);
+    else tags.push(`<span class="tag phase">${ph.name.replace("Phase ", "P·")}</span>`);
+    if (t.type !== "film") tags.push(`<span class="tag">${typeLabel(t)}</span>`);
+    if (st.key === "upcoming") tags.push(`<span class="tag up">${releaseText(t)}</span>`);
+    if (st.key === "now") tags.push(`<span class="tag now">${releaseText(t)}</span>`);
+    if (t.essential) tags.push(`<span class="tag ess">★ Key</span>`);
+    const prep = t.before ? `<div class="prep">Watch before <b>${esc(BY_ID[t.before].title)}</b></div>` : "";
+    return `<article class="card ${w ? "watched" : ""}" style="--pc:${ph.color};animation-delay:${Math.min(n, 20) * 25}ms" data-id="${t.id}">
+      <span class="num">${n}</span>
+      <button class="w-btn" data-w="${t.id}" title="${w ? "Mark as not watched" : "Mark as watched"}">${w ? "✓" : "＋"}</button>
+      ${posterHTML(t)}
+      <div class="card-body">
+        <h3 class="card-title">${esc(t.title)}</h3>
+        <div class="meta"><span>${year(t.release)}</span><span>${fmtRuntime(t.runtime, t)}</span>${t.eps ? `<span>${t.eps} eps</span>` : ""}<span>⏱ ${esc(t.setting)}</span></div>
+        <div class="tags">${tags.join("")}</div>${prep}
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    localStorage.setItem("mwg-ui", JSON.stringify({ ...state, q: "" }));
+    const groups = sections().filter(g => g.items.length);
+    let n = 0;
+    const html = groups.map(g => `
+      <div class="section-h" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} titles</small></div>
+      <div class="grid ${state.view === "list" ? "list" : ""}">${g.items.map(t => card(t, ++n)).join("")}</div>`).join("");
+    document.getElementById("main").innerHTML = html || `<div class="empty">Nothing matches — try clearing filters.</div>`;
+    syncControls();
+    renderProgress();
+  }
+
+  function syncControls() {
+    document.querySelectorAll("#orderSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.order));
+    document.querySelectorAll("#viewSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.view));
+    document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", !!state[b.dataset.f]));
+  }
+
+  function renderStats() {
+    const films = mcu.filter(t => t.type === "film");
+    const shows = mcu.filter(t => t.type !== "film");
+    const mins = mcu.reduce((s, t) => s + (t.runtime || 0), 0);
+    const filmMins = films.reduce((s, t) => s + (t.runtime || 0), 0);
+    const released = films.filter(t => statusOf(t).key !== "upcoming").length;
+    const stats = [
+      [films.length, "MCU films"],
+      [shows.length, "Series & specials"],
+      [Math.round(filmMins / 60) + "h", "All released films"],
+      [Math.round(mins / 60) + "h", "Films + series"],
+      [related.length, "Multiverse titles"],
+      [`2008–${year(films[films.length - 1].release)}`, "Release span"]
+    ];
+    document.getElementById("stats").innerHTML = stats.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+    void released;
+
+    const upcoming = TITLES.filter(t => statusOf(t).key !== "released").sort((a, b) => a.release.localeCompare(b.release)).slice(0, 3);
+    document.getElementById("nextUp").innerHTML = upcoming.map(t => {
+      const st = statusOf(t);
+      const k = st.key === "upcoming" ? "Expected release" : "Now in theaters";
+      return `<div class="next-card" data-id="${t.id}">${posterHTML(t)}<div><div class="k">${k}</div><div class="t">${esc(t.title)}</div><div class="d">${fmtDate(t.release)} · ${esc(t.director)}</div></div></div>`;
+    }).join("");
+    document.getElementById("horizon").innerHTML = HORIZON.map(h => `<span class="pill">${esc(h.title)} <span style="color:var(--dim)">· ${esc(h.note)}</span></span>`).join("");
+  }
+
+  function renderProgress() {
+    const pool = state.related ? TITLES : mcu;
+    const done = pool.filter(t => Watched.has(t.id));
+    const mins = done.reduce((s, t) => s + (t.runtime || 0), 0);
+    document.getElementById("progText").textContent = `${done.length} / ${pool.length} watched · ${Math.round(mins / 60)}h logged`;
+    document.getElementById("progBar").style.width = (100 * done.length / pool.length) + "%";
+  }
+
+  /* ---------- modal ---------- */
+  const bg = document.getElementById("modalBg"), modal = document.getElementById("modal");
+  function connRow([id, note]) {
+    const o = BY_ID[id]; if (!o) return "";
+    return `<button data-open="${o.id}"><span class="dot" style="background:${phaseOf(o).color}"></span><b>${esc(o.title)}</b> <span style="color:var(--dim)">${year(o.release)}</span><i>${esc(note)}</i></button>`;
+  }
+  function openModal(id) {
+    const t = BY_ID[id]; if (!t) return;
+    const ph = phaseOf(t), st = statusOf(t);
+    const idx = seq.findIndex(x => x.id === id);
+    const prev = seq[idx - 1], next = seq[idx + 1];
+    const facts = [
+      ["Release date", fmtDate(t.release)],
+      ["Runtime", fmtRuntime(t.runtime, t)],
+      t.eps && ["Episodes", t.eps],
+      ["Director", t.director],
+      ["Phase / Saga", t.group === "related" ? t.universe : ph.name + " · " + ph.saga],
+      ["Story set in", t.setting],
+      t.box && ["Worldwide box office", t.box],
+      t.credits != null && ["Post-credit scenes", t.credits],
+      ["Status", st.key === "upcoming" ? "Upcoming · expected " + fmtDate(t.release) : st.key === "now" ? "In theaters · released " + fmtDate(t.release) : st.label],
+      idx >= 0 && ["Watch-order #", `${idx + 1} of ${seq.length}`]
+    ].filter(Boolean);
+    const w = Watched.has(t.id);
+    modal.style.setProperty("--pc", ph.color);
+    modal.innerHTML = `
+      <button class="m-close" data-close>✕</button>
+      ${posterHTML(t)}
+      <div class="m-body">
+        <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? "Related / multiverse" : ph.name}${t.essential ? " · ★ Key title" : ""}</div>
+        <h2 class="display">${esc(t.title)}</h2>
+        <p class="syn">${esc(t.synopsis)}</p>
+        <div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
+        ${t.stones && t.stones.length ? `<h4>Infinity Stones</h4><div class="pills">${t.stones.map(s => `<span class="pill">💎 ${esc(s)}</span>`).join("")}</div>` : ""}
+        ${t.intro && t.intro.length ? `<h4>Introduces / features</h4><div class="pills">${t.intro.map(s => `<span class="pill">${esc(s)}</span>`).join("")}</div>` : ""}
+        ${t.before ? `<h4>Watch this before</h4><div class="conn">${connRow([t.before, "It sets this up"])}</div>` : ""}
+        ${t.deps.length ? `<h4>Builds on (watch these first)</h4><div class="conn">${t.deps.map(connRow).join("")}</div>` : ""}
+        ${t.leadsTo.length ? `<h4>Leads into</h4><div class="conn">${t.leadsTo.map(connRow).join("")}</div>` : ""}
+        <div class="m-actions">
+          <button class="btn ${w ? "ok" : "primary"}" data-w="${t.id}">${w ? "✓ Watched" : "Mark as watched"}</button>
+          <a class="btn" href="${wikiURL(t)}" target="_blank" rel="noopener">Wikipedia ↗</a>
+          <a class="btn" href="connections.html#${t.id}">See on map</a>
+          ${prev ? `<button class="btn" data-open="${prev.id}">← ${esc(prev.title)}</button>` : ""}
+          ${next ? `<button class="btn" data-open="${next.id}">Next: ${esc(next.title)} →</button>` : ""}
+        </div>
+      </div>`;
+    bg.classList.add("open");
+    modal.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+    history.replaceState(null, "", "#" + id);
+  }
+  function closeModal() { bg.classList.remove("open"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", e => {
+    const wb = e.target.closest("[data-w]");
+    if (wb) {
+      e.stopPropagation();
+      Watched.toggle(wb.dataset.w);
+      const open = bg.classList.contains("open") && wb.closest("#modal");
+      render();
+      if (open) openModal(wb.dataset.w);
+      return;
+    }
+    const op = e.target.closest("[data-open]");
+    if (op) return openModal(op.dataset.open);
+    if (e.target.closest("[data-close]") || e.target === bg) return closeModal();
+    const c = e.target.closest(".card, .next-card");
+    if (c) return openModal(c.dataset.id);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  document.querySelectorAll("#orderSeg button").forEach(b => b.onclick = () => { state.order = b.dataset.v; render(); });
+  document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => { state.view = b.dataset.v; render(); });
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { state[b.dataset.f] = !state[b.dataset.f]; render(); });
+  document.getElementById("q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); render(); };
+  document.getElementById("resetW").onclick = () => { if (confirm("Clear all watched marks?")) { Watched.clear(); render(); } };
+
+  renderStats();
+  render();
+  Posters.onLoad(() => refreshPosters());
+  Posters.load();
+  if (location.hash.length > 1 && BY_ID[location.hash.slice(1)]) openModal(location.hash.slice(1));
+})();
