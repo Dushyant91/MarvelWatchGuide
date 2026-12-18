@@ -184,6 +184,23 @@
     return `<h4>Where to watch</h4><div class="watch">${plats}${trailer}</div>
       <p class="watch-note">Opens the title on the service. Catalogs differ by country — see ${more}.</p>`;
   }
+  /* every title this one builds on, directly or indirectly */
+  function ancestors(id, acc = new Set()) {
+    const t = BY_ID[id]; if (!t) return acc;
+    t.deps.forEach(([d]) => { if (!acc.has(d) && BY_ID[d]) { acc.add(d); ancestors(d, acc); } });
+    return acc;
+  }
+  const FOX = new Set(["x-men-2000", "x2", "x-men-last-stand", "x-men-first-class", "days-of-future-past", "deadpool", "deadpool-2", "logan", "elektra", "fantastic-four-2005"]);
+  const SONY_MCU = new Set(["homecoming", "far-from-home", "no-way-home", "brand-new-day"]);
+  function studioOf(t) {
+    if (SONY_MCU.has(t.id)) return "Marvel Studios · Sony";
+    if (t.id === "daredevil-netflix") return "Marvel TV · Netflix";
+    if (t.id === "blade-1998") return "New Line Cinema";
+    if (FOX.has(t.id)) return "20th Century Fox";
+    if (/spider-verse/.test(t.id)) return "Sony Pictures Animation";
+    if (SONY.has(t.id)) return "Sony Pictures";
+    return "Marvel Studios";
+  }
   function ratingsBlock(t) {
     const L = ratingLinks(t);
     const box = (href, cls, label, val, sub) =>
@@ -199,18 +216,19 @@
     const ph = phaseOf(t), st = statusOf(t);
     const idx = seq.findIndex(x => x.id === id);
     const prev = seq[idx - 1], next = seq[idx + 1];
+    const firstCount = [...ancestors(t.id)].filter(d => BY_ID[d].chrono < t.chrono).length;
     const facts = [
-      ["Release date", fmtDate(t.release)],
+      [st.key === "upcoming" ? "Expected release" : "Release date", fmtDate(t.release)],
       ["Runtime", fmtRuntime(t.runtime, t)],
-      t.eps && ["Episodes", t.eps],
       ["Director", t.director],
       ["Phase / Saga", t.group === "related" ? t.universe : ph.name + " · " + ph.saga],
       ["Story set in", t.setting],
-      t.box && ["Worldwide box office", t.box],
-      t.credits != null && ["Post-credit scenes", t.credits],
-      ["Status", st.key === "upcoming" ? "Upcoming · expected " + fmtDate(t.release) : st.key === "now" ? "In theaters · released " + fmtDate(t.release) : st.label],
-      idx >= 0 && ["Watch-order #", `${idx + 1} of ${seq.length}`]
-    ].filter(Boolean);
+      t.type === "film" ? ["Worldwide box office", t.box || (st.key === "released" ? "—" : "TBA")] : ["Episodes", t.eps || "—"],
+      ["Post-credit scenes", t.credits != null ? t.credits : "TBA"],
+      ["Studio", studioOf(t)],
+      ["Watch first", firstCount ? `${firstCount} title${firstCount > 1 ? "s" : ""}` : "Nothing — start here"],
+      ["Watch-order #", idx >= 0 ? `${idx + 1} of ${seq.length}` : "—"]
+    ];
     const w = Watched.has(t.id);
     modal.style.setProperty("--pc", ph.color);
     modal.innerHTML = `

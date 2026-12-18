@@ -196,7 +196,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 .m-body h2 { font-size: 46px; line-height: .95; margin: 6px 0 8px; padding-right: 30px; overflow-wrap: anywhere; }
 .m-body p.syn { margin-top: 18px; }
 .m-kicker { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+.facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0; }
+.fact { min-width: 0; } .fact b { overflow-wrap: anywhere; }
 .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
 .fact span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
 .fact b { font-size: 14px; }
@@ -230,6 +231,7 @@ footer .in { max-width: 1280px; margin: 0 auto; }
   .modal-bg { padding: 10px; }
   .m-body { padding: 20px 16px 24px; }
   .m-head { gap: 14px; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
   .modal .poster.m-thumb { width: 92px; border-radius: 10px; }
   .m-body h2 { font-size: 32px; padding-right: 36px; }
   .m-close { top: 10px; right: 10px; }
