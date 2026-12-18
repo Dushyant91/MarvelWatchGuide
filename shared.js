@@ -198,7 +198,7 @@
   let gid = 0;
   function gauntletSVG(cls = "") {
     const id = "ig" + (gid++);
-    const R = `url(#${id}r)`, G = `url(#${id}g)`;
+    const R = `url(#${id}r) #4b5466`, G = `url(#${id}g) #2fd3f0`;
     const finger = (cx, base, len, w, c = "") => `<g class="${c}">
         <rect x="${cx - w / 2}" y="${base - len}" width="${w}" height="${len + 6}" rx="${w / 2}" fill="${R}" stroke="#0d1016" stroke-width="1.3"/>
         <rect x="${cx - w / 2 + 1.6}" y="${base - len * 0.38}" width="${w - 3.2}" height="2.6" rx="1.3" fill="${G}"/>
@@ -283,10 +283,13 @@
     }
     if (document.startViewTransition) {
       const vt = document.startViewTransition(applyNew);
+      let left = 2; const fin = () => { if (--left === 0) done(); };
+      const doneDust = done; done = fin; // finish when BOTH the dust and the sweep are over
+      vt.finished.then(fin, fin);
       vt.ready.then(() => {
         document.documentElement.animate(frames, { duration: DUR, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(root)" });
         requestAnimationFrame(tick);
-      }).catch(() => { cv.remove(); done(); });
+      }).catch(() => { cv.remove(); doneDust(); });
     } else { applyNew(); requestAnimationFrame(tick); }
   }
 
@@ -307,11 +310,13 @@
       stage.innerHTML = `<div class="snap-glow"></div>${gauntletSVG("ig-big")}`;
       document.body.appendChild(stage);
       // the snap lands at ~64% of the 1.45s stage animation; the old theme turns to dust right then
+      let gone = false;
+      const clear = () => { if (!gone) { gone = true; stage.remove(); } };
       setTimeout(() => {
-        if (document.documentElement.dataset.theme !== cur) return; // already switched by a quick second tap
-        try { snapDust(cur, () => setTheme(next), () => {}); } catch (e) { setTheme(next); }
+        if (document.documentElement.dataset.theme !== cur) return clear(); // already switched by a quick second tap
+        try { snapDust(cur, () => setTheme(next), clear); } catch (e) { setTheme(next); clear(); }
       }, 900);
-      setTimeout(() => stage.remove(), 1700);
+      setTimeout(clear, 6000); // safety net; normally removed once the sweep and dust are done
       setTimeout(() => themeBtn.classList.remove("snap"), 1500);
     };
   }
