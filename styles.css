@@ -225,7 +225,7 @@ footer .in { max-width: 1280px; margin: 0 auto; }
 /* on the horizon */
 .horizon-sec { padding: 0 28px 48px; }
 .horizon-sec .in { max-width: 1280px; margin: 0 auto; }
-.horizon { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.horizon { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .hz { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border-radius: var(--radius); overflow: hidden;
   background: linear-gradient(160deg, rgba(155,81,224,.10), transparent 60%), var(--panel); border: 1px dashed var(--line); }
 .hz::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(rgba(155,81,224,.18), transparent 70%); pointer-events: none; }

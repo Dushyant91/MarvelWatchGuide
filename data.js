@@ -246,10 +246,14 @@ window.TITLES = [
   stones:[], intro:["A street-level Spider-Man","The Punisher crossover","Hulk"],
   imdb:null, rt:null, synopsis:"Peter Parker is starting over. With no one left who knows his secret, he is on his own in New York: a full-time Spider-Man scraping by in a small apartment, while new and old threats move through the city. Tom Holland returns in the fourth MCU Spider-Man film, which aims for a more street-level story. Watch No Way Home first.",
   deps:[["no-way-home","The world forgot Peter"],["daredevil-born-again","Street-level New York, The Punisher"]] },
+{ id:"visionquest", title:"VisionQuest", type:"series", group:"mcu", phase:6, release:"2026-10-13", runtime:460, eps:8, director:"Terry Matalas (showrunner)", setting:"2028", chrono:57.5, box:null, credits:1, essential:false, wiki:"VisionQuest",
+  stones:[], intro:["The white Vision","Ultron (James Spader) returns","Tommy Maximoff","Stark's A.I.s — J.A.R.V.I.S., F.R.I.D.A.Y., E.D.I.T.H."],
+  imdb:null, rt:86, synopsis:"Years after WandaVision, the restored white Vision lives in hiding, trying to work out who he really is. Old artificial-intelligence personas from Tony Stark's world live inside his programming, and he talks with them for answers. Then someone puts a bounty on his head, and Vision goes on the run with a mysterious teenager who may be connected to him. The final part of the WandaVision trilogy, eight episodes from Star Trek: Picard showrunner Terry Matalas. Watch WandaVision and Agatha All Along first.",
+  deps:[["wandavision","The white Vision's return"],["agatha","Billy and Tommy's story continues"],["age-of-ultron","Vision and Ultron's origins"]] },
 { id:"doomsday", title:"Avengers: Doomsday", type:"film", group:"mcu", phase:6, release:"2026-12-18", runtime:null, director:"Anthony & Joe Russo", setting:"2028", chrono:58, box:null, credits:null, essential:true, wiki:"Avengers:_Doomsday",
   stones:[], intro:["Doctor Doom (Robert Downey Jr.)","Fox X-Men legacy cast","Avengers, Thunderbolts*, Wakandans & Fantastic Four together"],
   imdb:null, rt:null, synopsis:"A threat bigger than any the heroes have faced arrives in the form of Victor von Doom, played by Robert Downey Jr. The Avengers, the New Avengers, Wakanda, the Fantastic Four and the X-Men are pulled together across universes. It is the first of two Avengers films that close the Multiverse Saga. Watch Thunderbolts* and The Fantastic Four: First Steps first.",
-  deps:[["thunderbolts","The New Avengers*"],["fantastic-four-first-steps","The Fantastic Four & Doom tease"],["deadpool-wolverine","Fox universe crossover"],["brave-new-world","Sam's Avengers"],["wakanda-forever","Wakanda & Namor"],["x-men-2000","Original X-Men cast returns"],["loki","The multiverse structure"]] },
+  deps:[["thunderbolts","The New Avengers*"],["fantastic-four-first-steps","The Fantastic Four & Doom tease"],["deadpool-wolverine","Fox universe crossover"],["brave-new-world","Sam's Avengers"],["wakanda-forever","Wakanda & Namor"],["x-men-2000","Original X-Men cast returns"],["loki","The multiverse structure"],["visionquest","Its finale leads into Doomsday"]] },
 { id:"secret-wars", title:"Avengers: Secret Wars", type:"film", group:"mcu", phase:6, release:"2027-12-17", runtime:null, director:"Anthony & Joe Russo", setting:"The Multiverse", chrono:59, box:null, credits:null, essential:true, wiki:"Avengers:_Secret_Wars",
   stones:[], intro:["Battleworld (expected)"],
   imdb:null, rt:null, synopsis:"The second half of the two-film finale of the Multiverse Saga, following straight on from Avengers: Doomsday. Details are being kept under wraps. Expect the biggest crossover in Marvel's history, drawing on heroes from across the multiverse.",
@@ -307,14 +311,12 @@ window.TITLES = [
 /* Projects announced but undated */
 /* announced projects with no release date yet. follows = the title it continues from */
 window.HORIZON = [
-  { title:"VisionQuest", type:"Series", status:"Disney+ series", stage:2, follows:"wandavision",
-    blurb:"Paul Bettany returns as the white Vision, picking up threads from WandaVision." },
-  { title:"Shang-Chi 2", type:"Film", status:"In development", stage:1, follows:"shang-chi",
+  { title:"X-Men", type:"Film", status:"Reported for May 2028 · not confirmed", stage:1, follows:"secret-wars",
+    blurb:"Marvel Studios' own take on the mutants, expected once the Multiverse Saga ends." },
+  { title:"Shang-Chi 2", type:"Film", status:"In development · no timetable", stage:1, follows:"shang-chi",
     blurb:"Simu Liu's sequel, continuing the story of the Ten Rings." },
-  { title:"Armor Wars", type:"Film", status:"In development", stage:1, follows:"secret-invasion",
+  { title:"Armor Wars", type:"Film", status:"Quiet since becoming a film", stage:0, follows:"secret-invasion",
     blurb:"Don Cheadle's War Machine goes after Tony Stark's technology in the wrong hands." },
-  { title:"Blade", type:"Film", status:"Long in development", stage:0, follows:"eternals",
-    blurb:"Marvel's vampire hunter reboot, first teased at the end of Eternals." },
-  { title:"X-Men", type:"Film", status:"Early development · after Secret Wars", stage:0, follows:"secret-wars",
-    blurb:"Marvel Studios' own take on the mutants, expected once the Multiverse Saga ends." }
+  { title:"Blade", type:"Film", status:"Off the release schedule", stage:0, follows:"eternals",
+    blurb:"Marvel's vampire hunter reboot, first teased at the end of Eternals." }
 ];
