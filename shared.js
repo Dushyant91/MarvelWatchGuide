@@ -190,46 +190,92 @@
     });
   };
   /* light / dark theme toggle */
-  /* the button is a gauntlet: clicking it lights the six stones one by one,
-     snaps, and the new theme spreads out from the button in a circle */
+  /* the button is a gauntlet. Clicking it lights the six stones, the gauntlet snaps its
+     fingers, and the old theme crumbles into dust that blows away, revealing the new one. */
   const themeBtn = document.getElementById("themeBtn");
   const STONES = [["#3a7bff", 9.2, 12.4, 1.3], ["#f5c518", 13.1, 11.6, 1.3], ["#e23636", 17, 11.8, 1.3], ["#9b51e0", 20.85, 13, 1.25], ["#ff8a1f", 6.1, 18.6, 1.3], ["#2fbf71", 15.9, 18.6, 2.3]];
   const GAUNTLET = `<svg viewBox="0 0 32 32" aria-hidden="true">
     <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#e0a81c"/><stop offset="1" stop-color="#9c6b06"/></linearGradient></defs>
     <g class="g-hand" fill="url(#gold)" stroke="#6e4c05" stroke-width=".7" stroke-linejoin="round">
       <rect x="7.5" y="6.6" width="3.4" height="10" rx="1.7"/>
-      <rect x="11.4" y="4.6" width="3.4" height="12" rx="1.7"/>
+      <rect class="f-mid" x="11.4" y="4.6" width="3.4" height="12" rx="1.7"/>
       <rect x="15.3" y="5.3" width="3.4" height="11.4" rx="1.7"/>
       <rect x="19.2" y="7.8" width="3.3" height="9" rx="1.65"/>
-      <rect x="3.6" y="14.2" width="4.2" height="8.6" rx="2.1" transform="rotate(-32 5.7 18.5)"/>
+      <g class="f-thumb"><rect x="3.6" y="14.2" width="4.2" height="8.6" rx="2.1" transform="rotate(-32 5.7 18.5)"/></g>
       <path d="M7.4 13.6h15.2v8.6c0 2.2-1.6 3.6-3.8 3.6h-7.6c-2.2 0-3.8-1.4-3.8-3.6z"/>
       <rect x="9" y="25" width="13.4" height="5.4" rx="1.3"/>
       <path d="M9.6 27.7h12.2" fill="none" stroke-width=".6" opacity=".6"/>
     </g>
     ${STONES.map(([c, x, y, r], i) => `<circle class="gem" style="--i:${i};color:${c}" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#4a3303" stroke-width=".45"/>`).join("")}
+    <g class="spark" stroke="#fff3b0" stroke-width=".9" stroke-linecap="round">
+      <path d="M10.6 9.2v-3.4M7.6 10.6l-2.6-2.2M13.6 10.6l2.6-2.2M6.8 13.4H3.6"/>
+    </g>
   </svg>`;
   const setTheme = next => { document.documentElement.dataset.theme = next; try { localStorage.setItem("mwg-theme", next); } catch (e) {} };
+
+  /* dust: a ragged edge sweeps from the gauntlet's side (right → left). Behind it the new
+     theme shows, and specks in the old theme's colours peel off the edge and blow away
+     over the new background, so they stay visible in both light → dark and dark → light */
+  function snapDust(oldTheme, applyNew, done) {
+    const W = innerWidth, H = innerHeight, DUR = 1500, ROWS = 32;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cv = document.createElement("canvas");
+    cv.className = "snap-dust"; cv.width = W * dpr; cv.height = H * dpr;
+    document.body.appendChild(cv);
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    const pal = oldTheme === "dark"
+      ? ["#07080c", "#0f1118", "#1b1e2b", "#2b2f40", "#3d4257", "#5a6078", "#e23636"]
+      : ["#ffffff", "#f4f5f9", "#e6e9f2", "#d2d6e2", "#b9bfd0", "#9aa1b4", "#e23636"];
+    const jit = Array.from({ length: ROWS + 1 }, () => Math.random());
+    const J = Math.min(1, W / 900); // smaller ragged edge on narrow screens
+    const edge = (p, i) => W + 110 - p * (W + 220) + (jit[i] - 0.5) * 120 * J + Math.sin(i * 1.9 + p * 8) * 28 * J;
+    const clampX = x => Math.min(W, Math.max(0, x));
+    const frames = [];
+    for (let f = 0; f <= 30; f++) {
+      const p = f / 30, pts = [`${W}px 0px`];
+      for (let i = 0; i <= ROWS; i++) pts.push(`${clampX(edge(p, i)).toFixed(1)}px ${(i * H / ROWS).toFixed(1)}px`);
+      pts.push(`${W}px ${H}px`);
+      frames.push({ clipPath: `polygon(${pts.join(",")})` });
+    }
+    const parts = [], start = performance.now(), rate = Math.round(60 * Math.max(0.6, H / 800));
+    function tick(now) {
+      const p = Math.min(1, (now - start) / DUR);
+      if (p < 1) for (let k = 0; k < rate; k++) {
+        const y = Math.random() * H, i = Math.min(ROWS, Math.round(y / H * ROWS));
+        parts.push({ x: clampX(edge(p, i)) + Math.random() * 40, y, vx: 0.8 + Math.random() * 3.4, vy: -(0.2 + Math.random() * 1.8),
+          s: 0.8 + Math.random() * 2.2, life: 45 + Math.random() * 55, age: 0, c: pal[(Math.random() * pal.length) | 0], w: Math.random() * 6 });
+      }
+      ctx.clearRect(0, 0, W, H);
+      for (let k = parts.length - 1; k >= 0; k--) {
+        const d = parts[k];
+        d.age++; d.vx *= 1.012; d.vy -= 0.025; d.x += d.vx + Math.sin(d.age * 0.18 + d.w) * 0.5; d.y += d.vy;
+        if (d.age > d.life || d.x > W + 20) { parts.splice(k, 1); continue; }
+        ctx.globalAlpha = 1 - d.age / d.life; ctx.fillStyle = d.c; ctx.fillRect(d.x, d.y, d.s, d.s);
+      }
+      ctx.globalAlpha = 1;
+      if (p < 1 || parts.length) requestAnimationFrame(tick); else { cv.remove(); done(); }
+    }
+    if (document.startViewTransition) {
+      const vt = document.startViewTransition(applyNew);
+      vt.ready.then(() => {
+        document.documentElement.animate(frames, { duration: DUR, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(root)" });
+        requestAnimationFrame(tick);
+      }).catch(() => { cv.remove(); done(); });
+    } else { applyNew(); requestAnimationFrame(tick); }
+  }
+
   if (themeBtn) {
     themeBtn.innerHTML = GAUNTLET;
     let busy = false;
     themeBtn.onclick = () => {
       if (busy) return; busy = true;
-      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      const next = cur === "light" ? "dark" : "light";
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTheme(next); busy = false; return; }
       themeBtn.classList.remove("snap"); void themeBtn.offsetWidth; themeBtn.classList.add("snap");
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      // stones light up first (~6 x 60ms), then the snap spreads the new theme
-      setTimeout(() => {
-        if (document.startViewTransition && !calm) {
-          const vt = document.startViewTransition(() => setTheme(next));
-          vt.ready.then(() => document.documentElement.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
-            { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
-          vt.finished.finally(() => (busy = false));
-        } else { setTheme(next); busy = false; }
-      }, calm ? 0 : 380);
-      setTimeout(() => themeBtn.classList.remove("snap"), 1300);
+      // stones light up (0–360ms), fingers snap (~420ms), then the old theme turns to dust
+      setTimeout(() => snapDust(cur, () => setTheme(next), () => (busy = false)), 440);
+      setTimeout(() => themeBtn.classList.remove("snap"), 1400);
     };
   }
 

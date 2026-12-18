@@ -50,17 +50,30 @@ html { transition: background .3s; }
 .theme-btn:hover .gem { filter: brightness(1.25) drop-shadow(0 0 1.5px currentColor); }
 :root[data-theme="light"] .theme-btn .gem { filter: saturate(.9); }
 /* the snap */
-.theme-btn.snap svg { animation: g-snap 1s cubic-bezier(.3,1.5,.5,1) both; }
-.theme-btn.snap .gem { animation: g-gem .95s calc(var(--i) * 60ms) both; }
+.theme-btn .f-mid { transform-box: fill-box; transform-origin: 50% 100%; }
+.theme-btn .f-thumb { transform-box: view-box; transform-origin: 6px 19px; }
+.theme-btn .spark { opacity: 0; transform-box: view-box; transform-origin: 10.4px 12px; }
+.theme-btn.snap svg { animation: g-snap 1.2s cubic-bezier(.3,1.4,.5,1) both; }
+.theme-btn.snap .gem { animation: g-gem 1s calc(var(--i) * 60ms) both; }
+.theme-btn.snap .f-mid { animation: g-mid 1.2s ease both; }
+.theme-btn.snap .f-thumb { animation: g-thumb 1.2s ease both; }
+.theme-btn.snap .spark { animation: g-spark 1.2s ease both; }
 .theme-btn::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid #f5c518; opacity: 0; pointer-events: none; }
-.theme-btn.snap::after { animation: g-ring .75s .36s ease-out; }
-@keyframes g-snap { 0% { transform: none; } 30% { transform: rotate(-12deg) scale(1.12); } 40% { transform: rotate(-16deg) scale(1.2); }
-  48% { transform: rotate(12deg) scale(1.25); } 62% { transform: rotate(-5deg) scale(1.06); } 78% { transform: rotate(2deg); } 100% { transform: none; } }
+.theme-btn.snap::after { animation: g-ring .8s .42s ease-out; }
+@keyframes g-snap { 0% { transform: none; } 28% { transform: rotate(-10deg) scale(1.12); } 36% { transform: rotate(7deg) scale(1.26); }
+  48% { transform: rotate(-4deg) scale(1.1); } 64% { transform: rotate(2deg) scale(1.03); } 100% { transform: none; } }
+@keyframes g-mid { 0%, 27% { transform: none; } 34%, 52% { transform: translate(-1.6px, 3.4px) scaleY(.68); } 70%, 100% { transform: none; } }
+@keyframes g-thumb { 0%, 27% { transform: none; } 34%, 52% { transform: rotate(18deg) translate(1px, -1.2px); } 70%, 100% { transform: none; } }
+@keyframes g-spark { 0%, 33% { opacity: 0; transform: scale(.4); } 37% { opacity: 1; transform: scale(1.25); } 55% { opacity: 0; transform: scale(1.6); } 100% { opacity: 0; } }
 @keyframes g-gem { 0% { transform: scale(1); } 25% { transform: scale(1.6); filter: brightness(2) drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
   70% { transform: scale(1.15); filter: brightness(1.5) drop-shadow(0 0 2px currentColor); } 100% { transform: scale(1); } }
 @keyframes g-ring { 0% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-@media (prefers-reduced-motion: reduce) { .theme-btn.snap svg, .theme-btn.snap .gem, .theme-btn.snap::after { animation: none; } }
+/* dust particles sit above everything and keep animating through the page transition */
+.snap-dust { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483647; pointer-events: none; view-transition-name: snap-dust; }
+::view-transition-group(snap-dust), ::view-transition-new(snap-dust) { animation: none; }
+::view-transition-old(snap-dust) { display: none; }
+@media (prefers-reduced-motion: reduce) { .theme-btn.snap svg, .theme-btn.snap .gem, .theme-btn.snap .f-mid, .theme-btn.snap .f-thumb, .theme-btn.snap .spark, .theme-btn.snap::after { animation: none; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, Segoe UI, sans-serif; }
 a { color: inherit; }
