@@ -190,15 +190,48 @@
     });
   };
   /* light / dark theme toggle */
+  /* the button is a gauntlet: clicking it lights the six stones one by one,
+     snaps, and the new theme spreads out from the button in a circle */
   const themeBtn = document.getElementById("themeBtn");
-  const paintBtn = () => { if (themeBtn) themeBtn.textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀"; };
-  if (themeBtn) themeBtn.onclick = () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("mwg-theme", next);
-    paintBtn();
-  };
-  paintBtn();
+  const STONES = [["#3a7bff", 9.2, 12.4, 1.3], ["#f5c518", 13.1, 11.6, 1.3], ["#e23636", 17, 11.8, 1.3], ["#9b51e0", 20.85, 13, 1.25], ["#ff8a1f", 6.1, 18.6, 1.3], ["#2fbf71", 15.9, 18.6, 2.3]];
+  const GAUNTLET = `<svg viewBox="0 0 32 32" aria-hidden="true">
+    <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#e0a81c"/><stop offset="1" stop-color="#9c6b06"/></linearGradient></defs>
+    <g class="g-hand" fill="url(#gold)" stroke="#6e4c05" stroke-width=".7" stroke-linejoin="round">
+      <rect x="7.5" y="6.6" width="3.4" height="10" rx="1.7"/>
+      <rect x="11.4" y="4.6" width="3.4" height="12" rx="1.7"/>
+      <rect x="15.3" y="5.3" width="3.4" height="11.4" rx="1.7"/>
+      <rect x="19.2" y="7.8" width="3.3" height="9" rx="1.65"/>
+      <rect x="3.6" y="14.2" width="4.2" height="8.6" rx="2.1" transform="rotate(-32 5.7 18.5)"/>
+      <path d="M7.4 13.6h15.2v8.6c0 2.2-1.6 3.6-3.8 3.6h-7.6c-2.2 0-3.8-1.4-3.8-3.6z"/>
+      <rect x="9" y="25" width="13.4" height="5.4" rx="1.3"/>
+      <path d="M9.6 27.7h12.2" fill="none" stroke-width=".6" opacity=".6"/>
+    </g>
+    ${STONES.map(([c, x, y, r], i) => `<circle class="gem" style="--i:${i};color:${c}" cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#4a3303" stroke-width=".45"/>`).join("")}
+  </svg>`;
+  const setTheme = next => { document.documentElement.dataset.theme = next; try { localStorage.setItem("mwg-theme", next); } catch (e) {} };
+  if (themeBtn) {
+    themeBtn.innerHTML = GAUNTLET;
+    let busy = false;
+    themeBtn.onclick = () => {
+      if (busy) return; busy = true;
+      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      themeBtn.classList.remove("snap"); void themeBtn.offsetWidth; themeBtn.classList.add("snap");
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      // stones light up first (~6 x 60ms), then the snap spreads the new theme
+      setTimeout(() => {
+        if (document.startViewTransition && !calm) {
+          const vt = document.startViewTransition(() => setTheme(next));
+          vt.ready.then(() => document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
+            { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+          vt.finished.finally(() => (busy = false));
+        } else { setTheme(next); busy = false; }
+      }, calm ? 0 : 380);
+      setTimeout(() => themeBtn.classList.remove("snap"), 1300);
+    };
+  }
 
   window.wikiURL = t => "https://en.wikipedia.org/wiki/" + encodeURIComponent(t.wiki);
 })();

@@ -43,8 +43,24 @@
   color-scheme: light;
 }
 html { transition: background .3s; }
-.theme-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 17px; display: grid; place-items: center; margin-left: 6px; }
-.theme-btn:hover { border-color: var(--muted); }
+.theme-btn { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; margin-left: 6px; cursor: pointer; }
+.theme-btn:hover { border-color: #e0a81c; }
+.theme-btn svg { width: 26px; height: 26px; overflow: visible; transform-origin: 50% 80%; }
+.theme-btn .gem { transform-box: fill-box; transform-origin: center; filter: saturate(.75) brightness(.9); transition: filter .25s; }
+.theme-btn:hover .gem { filter: brightness(1.25) drop-shadow(0 0 1.5px currentColor); }
+:root[data-theme="light"] .theme-btn .gem { filter: saturate(.9); }
+/* the snap */
+.theme-btn.snap svg { animation: g-snap 1s cubic-bezier(.3,1.5,.5,1) both; }
+.theme-btn.snap .gem { animation: g-gem .95s calc(var(--i) * 60ms) both; }
+.theme-btn::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid #f5c518; opacity: 0; pointer-events: none; }
+.theme-btn.snap::after { animation: g-ring .75s .36s ease-out; }
+@keyframes g-snap { 0% { transform: none; } 30% { transform: rotate(-12deg) scale(1.12); } 40% { transform: rotate(-16deg) scale(1.2); }
+  48% { transform: rotate(12deg) scale(1.25); } 62% { transform: rotate(-5deg) scale(1.06); } 78% { transform: rotate(2deg); } 100% { transform: none; } }
+@keyframes g-gem { 0% { transform: scale(1); } 25% { transform: scale(1.6); filter: brightness(2) drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor); }
+  70% { transform: scale(1.15); filter: brightness(1.5) drop-shadow(0 0 2px currentColor); } 100% { transform: scale(1); } }
+@keyframes g-ring { 0% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) { .theme-btn.snap svg, .theme-btn.snap .gem, .theme-btn.snap::after { animation: none; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, system-ui, Segoe UI, sans-serif; }
 a { color: inherit; }
@@ -246,7 +262,7 @@ footer .in { max-width: 1280px; margin: 0 auto; }
 @media (max-width: 760px) {
   .nav { padding: 10px 16px; gap: 10px; } .brand-sub { display: none; }
   .nav-links { gap: 2px; } .nav-links a { padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
-  .brand-mark { font-size: 20px; } .theme-btn { width: 32px; height: 32px; flex: none; margin-left: 2px; }
+  .brand-mark { font-size: 20px; } .theme-btn { width: 34px; height: 34px; flex: none; margin-left: 2px; } .theme-btn svg { width: 22px; height: 22px; }
   body { overflow-x: clip; }
   .hero, main, .toolbar-inner, .horizon-sec { padding-left: 16px; padding-right: 16px; }
   .horizon { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
