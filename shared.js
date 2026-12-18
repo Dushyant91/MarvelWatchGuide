@@ -193,48 +193,48 @@
   /* the button is a gauntlet. Clicking it lights the six stones, the gauntlet snaps its
      fingers, and the old theme crumbles into dust that blows away, revealing the new one. */
   const themeBtn = document.getElementById("themeBtn");
-  /* An original armoured tech gauntlet (the site's own design): gunmetal plates, glowing
-     energy seams and six energy cores. Fingers and thumb are separate groups so they snap. */
+  /* An original armoured tech gauntlet (the site's own design): red armour plates, gold
+     trim and six coloured stones. Fingers and thumb are separate groups so they snap. */
   let gid = 0;
   function gauntletSVG(cls = "") {
     const id = "ig" + (gid++);
-    const R = `url(#${id}r) #4b5466`, G = `url(#${id}g) #2fd3f0`;
+    const R = `url(#${id}r) #b3121b`, G = `url(#${id}g) #e8b23a`;
     const finger = (cx, base, len, w, c = "") => `<g class="${c}">
-        <rect x="${cx - w / 2}" y="${base - len}" width="${w}" height="${len + 6}" rx="${w / 2}" fill="${R}" stroke="#0d1016" stroke-width="1.3"/>
+        <rect x="${cx - w / 2}" y="${base - len}" width="${w}" height="${len + 6}" rx="${w / 2}" fill="${R}" stroke="#3a0306" stroke-width="1.3"/>
         <rect x="${cx - w / 2 + 1.6}" y="${base - len * 0.38}" width="${w - 3.2}" height="2.6" rx="1.3" fill="${G}"/>
         <rect x="${cx - w / 2 + 1.6}" y="${base - len * 0.7}" width="${w - 3.2}" height="2.6" rx="1.3" fill="${G}"/>
-        <rect x="${cx - w / 2 + 2.4}" y="${base - len + 2}" width="${w * 0.28}" height="${len * 0.5}" rx="1.2" fill="#dfe6f5" opacity=".3"/>
+        <rect x="${cx - w / 2 + 2.4}" y="${base - len + 2}" width="${w * 0.28}" height="${len * 0.5}" rx="1.2" fill="#ff9a9a" opacity=".35"/>
       </g>`;
-    const stone = (x, y, r, c, i) => `<g class="gem" style="--i:${i};color:${c}"><circle cx="${x}" cy="${y}" r="${r + 1.8}" fill="${G}" stroke="#0d1016" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .3}" fill="#fff" opacity=".7"/></g>`;
+    const stone = (x, y, r, c, i) => `<g class="gem" style="--i:${i};color:${c}"><circle cx="${x}" cy="${y}" r="${r + 1.8}" fill="${G}" stroke="#3a0306" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .3}" fill="#fff" opacity=".7"/></g>`;
     return `<svg class="${cls}" viewBox="0 0 100 120" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b95aa"/><stop offset=".5" stop-color="#454d5e"/><stop offset="1" stop-color="#1c2029"/></linearGradient>
-        <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8fbff"/><stop offset=".5" stop-color="#2fd3f0"/><stop offset="1" stop-color="#0b7fa8"/></linearGradient>
+        <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f04545"/><stop offset=".55" stop-color="#b3121b"/><stop offset="1" stop-color="#6a0a10"/></linearGradient>
+        <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#e8b23a"/><stop offset="1" stop-color="#a7700c"/></linearGradient>
       </defs>
       <g class="hand">
-        <rect x="27" y="97" width="48" height="20" rx="4" fill="${R}" stroke="#0d1016" stroke-width="1.3"/>
+        <rect x="27" y="97" width="48" height="20" rx="4" fill="${R}" stroke="#3a0306" stroke-width="1.3"/>
         <rect x="27" y="100" width="48" height="4.5" fill="${G}"/>
         ${finger(33, 56, 33, 12)}
         ${finger(59, 55, 35, 12)}
         ${finger(71, 59, 27, 10.5)}
-        <path d="M23 52h56v29c0 14-10 19-20 19H43c-10 0-20-5-20-19z" fill="${R}" stroke="#0d1016" stroke-width="1.3"/>
+        <path d="M23 52h56v29c0 14-10 19-20 19H43c-10 0-20-5-20-19z" fill="${R}" stroke="#3a0306" stroke-width="1.3"/>
         <path d="M30 58h42v21c0 9-6 13-13 13H43c-7 0-13-4-13-13z" fill="none" stroke="${G}" stroke-width="2.4"/>
         ${finger(46, 54, 40, 12.5, "f-mid")}
         <g class="f-thumb"><g transform="rotate(50 27 76)">
-          <rect x="20" y="52" width="14" height="30" rx="7" fill="${R}" stroke="#0d1016" stroke-width="1.3"/>
+          <rect x="20" y="52" width="14" height="30" rx="7" fill="${R}" stroke="#3a0306" stroke-width="1.3"/>
           <rect x="21.8" y="62" width="10.4" height="2.6" rx="1.3" fill="${G}"/>
-          ${stone(27, 72, 3.3, "#7cf7ff", 4)}
+          ${stone(27, 72, 3.3, "#ff8a1f", 4)}
         </g></g>
-        ${stone(33, 51, 3.3, "#4fd8ff", 0)}
-        ${stone(46, 49, 3.4, "#6cf0d0", 1)}
-        ${stone(59, 50, 3.3, "#4fd8ff", 2)}
-        ${stone(71, 53, 3, "#6cf0d0", 3)}
-        ${stone(51, 75, 6.2, "#e9fdff", 5)}
+        ${stone(33, 51, 3.3, "#3a7bff", 0)}
+        ${stone(46, 49, 3.4, "#f5c518", 1)}
+        ${stone(59, 50, 3.3, "#e23636", 2)}
+        ${stone(71, 53, 3, "#9b51e0", 3)}
+        ${stone(51, 75, 6.2, "#2fbf71", 5)}
       </g>
-      <g class="spark" stroke="#c9fbff" stroke-width="2.4" stroke-linecap="round">
+      <g class="spark" stroke="#fff3b0" stroke-width="2.4" stroke-linecap="round">
         <path d="M40 38v-10M33 42l-8-6M47 42l8-6M31 49h-9M49 49h9"/>
       </g>
-      <circle class="shock" cx="40" cy="46" r="10" fill="none" stroke="#9ff3ff" stroke-width="2"/>
+      <circle class="shock" cx="40" cy="46" r="10" fill="none" stroke="#ffd86b" stroke-width="2"/>
     </svg>`;
   }
   const setTheme = next => { document.documentElement.dataset.theme = next; try { localStorage.setItem("mwg-theme", next); } catch (e) {} };

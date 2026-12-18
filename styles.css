@@ -45,7 +45,7 @@
 }
 html { transition: background .3s; }
 .theme-btn { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; margin-left: 6px; cursor: pointer; }
-.theme-btn:hover { border-color: #2fd3f0; }
+.theme-btn:hover { border-color: #e8b23a; }
 .theme-btn svg { overflow: visible; transform-origin: 50% 80%; }
 .theme-btn .gem { filter: saturate(.85) brightness(.95); transition: filter .25s; }
 .theme-btn:hover .gem { filter: brightness(1.25) drop-shadow(0 0 1.5px currentColor); }
@@ -63,7 +63,7 @@ html { transition: background .3s; }
 .theme-btn.snap .f-mid { animation: st-mid 1.5s ease both; }
 .theme-btn.snap .f-thumb { animation: st-thumb 1.5s ease both; }
 .theme-btn.snap .spark { animation: st-spark 1.5s ease both; }
-.theme-btn::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid #2fd3f0; opacity: 0; pointer-events: none; }
+.theme-btn::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid #e8b23a; opacity: 0; pointer-events: none; }
 .theme-btn.snap::after { animation: g-ring .8s .9s ease-out; }
 @keyframes g-snap { 0%, 50% { transform: none; } 58% { transform: rotate(-10deg) scale(1.25); } 64% { transform: rotate(8deg) scale(1.5); }
   72% { transform: rotate(-4deg) scale(1.2); } 84%, 100% { transform: none; } }
@@ -87,7 +87,7 @@ html { transition: background .3s; }
 /* the snap — big on-screen gauntlet (1.45s; the snap lands at 64%) */
 .snap-stage { position: fixed; left: 50%; top: 14vh; width: min(46vw, 230px); aspect-ratio: 100 / 120; z-index: 2147483646; pointer-events: none;
   view-transition-name: snap-stage; animation: st-life 1.45s both; }
-.snap-glow { position: absolute; inset: -35%; border-radius: 50%; background: radial-gradient(rgba(47,211,240,.38), rgba(47,211,240,.08) 45%, transparent 68%); animation: st-glow 1.45s both; }
+.snap-glow { position: absolute; inset: -35%; border-radius: 50%; background: radial-gradient(rgba(255,196,64,.4), rgba(226,54,54,.12) 45%, transparent 68%); animation: st-glow 1.45s both; }
 .ig-big { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 30px rgba(0,0,0,.55)); }
 .ig-big .hand { transform-box: view-box; transform-origin: 50px 100px; animation: st-hand 1.45s both; }
 .ig-big .gem { animation: st-gem 1.45s calc(var(--i) * 70ms) both; }
