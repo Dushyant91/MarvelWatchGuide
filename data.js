@@ -316,7 +316,5 @@ window.HORIZON = [
   { title:"Shang-Chi 2", type:"Film", status:"In development · no timetable", stage:1, follows:"shang-chi",
     blurb:"Simu Liu's sequel, continuing the story of the Ten Rings." },
   { title:"Armor Wars", type:"Film", status:"Quiet since becoming a film", stage:0, follows:"secret-invasion",
-    blurb:"Don Cheadle's War Machine goes after Tony Stark's technology in the wrong hands." },
-  { title:"Blade", type:"Film", status:"Off the release schedule", stage:0, follows:"eternals",
-    blurb:"Marvel's vampire hunter reboot, first teased at the end of Eternals." }
+    blurb:"Don Cheadle's War Machine goes after Tony Stark's technology in the wrong hands." }
 ];
