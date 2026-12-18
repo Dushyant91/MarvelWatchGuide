@@ -86,6 +86,22 @@
     }
   };
 
+  /* ---------- IMDb / Rotten Tomatoes ratings ---------- */
+  window.ratingsHTML = function (t) {
+    const out = [];
+    if (t.imdb != null) out.push(`<span class="r r-imdb" title="IMDb user rating"><b>IMDb</b> ${t.imdb.toFixed(1)}</span>`);
+    if (t.rt != null) out.push(`<span class="r r-rt ${t.rt >= 60 ? "fresh" : "rotten"}" title="Rotten Tomatoes critics score">${t.rt >= 60 ? "🍅" : "🟢"} ${t.rt}%</span>`);
+    return out.length ? `<div class="rates">${out.join("")}</div>` : "";
+  };
+  window.ratingLinks = function (t) {
+    const name = t.title.replace(/[*]/g, "").replace(/\s*\(.*\)$/, "");
+    const q = encodeURIComponent(name + (t.type === "film" ? " " + year(t.release) : ""));
+    return {
+      imdb: `https://www.imdb.com/find/?q=${q}`,
+      rt: `https://www.rottentomatoes.com/search?search=${encodeURIComponent(name)}`
+    };
+  };
+
   /* generated fallback poster art (used until/unless a real thumbnail loads) */
   window.posterHTML = function (t, cls = "") {
     const c = phaseOf(t).color;

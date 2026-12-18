@@ -83,6 +83,7 @@
       <div class="card-body">
         <h3 class="card-title">${esc(t.title)}</h3>
         <div class="meta"><span>${year(t.release)}</span><span>${fmtRuntime(t.runtime, t)}</span>${t.eps ? `<span>${t.eps} eps</span>` : ""}<span>⏱ ${esc(t.setting)}</span></div>
+        ${ratingsHTML(t)}
         <div class="tags">${tags.join("")}</div>${prep}
       </div>
     </article>`;
@@ -170,6 +171,16 @@
     }
     return `<h4>Watch</h4><div class="watch">${links.join("")}</div><p class="watch-note">${esc(note)}</p>`;
   }
+  function ratingsBlock(t) {
+    const L = ratingLinks(t);
+    const box = (href, cls, label, val, sub) =>
+      `<a class="rbox ${cls}" href="${href}" target="_blank" rel="noopener"><span>${label}</span><b>${val}</b><small>${sub}</small></a>`;
+    const imdb = t.imdb != null ? box(L.imdb, "imdb", "IMDb", t.imdb.toFixed(1) + "<i>/10</i>", "Audience rating ↗")
+                                : box(L.imdb, "imdb none", "IMDb", "—", statusOf(t).key === "released" ? "Check IMDb ↗" : "Not rated yet ↗");
+    const rt = t.rt != null ? box(L.rt, "rt " + (t.rt >= 60 ? "fresh" : "rotten"), "Rotten Tomatoes", (t.rt >= 60 ? "🍅 " : "🟢 ") + t.rt + "%", (t.rt >= 60 ? "Fresh" : "Rotten") + " · critics ↗")
+                            : box(L.rt, "rt none", "Rotten Tomatoes", "—", statusOf(t).key === "released" ? "Check RT ↗" : "Not reviewed yet ↗");
+    return `<div class="rboxes">${imdb}${rt}</div>`;
+  }
   function openModal(id) {
     const t = BY_ID[id]; if (!t) return;
     const ph = phaseOf(t), st = statusOf(t);
@@ -200,6 +211,7 @@
             <div class="m-sub">${year(t.release)} · ${esc(fmtRuntime(t.runtime, t))} · ${esc(t.director)}</div>
           </div>
         </div>
+        ${ratingsBlock(t)}
         <p class="syn">${esc(t.synopsis)}</p>
         ${watchLinks(t, st)}
         <div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
