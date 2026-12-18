@@ -181,6 +181,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 .modal .poster-art small { display: none; }
 .m-sub { color: var(--muted); font-size: 14px; }
 .watch { display: flex; flex-wrap: wrap; gap: 8px; }
+.plat { display: grid; align-content: center; min-width: 132px; padding: 7px 16px; border-radius: 10px; text-decoration: none; color: #fff; line-height: 1.15; border: 1px solid transparent; transition: transform .12s, filter .12s; }
+.plat:hover { transform: translateY(-1px); filter: brightness(1.12); }
+.plat b { font-size: 16px; letter-spacing: .01em; }
+.plat small { font-size: 11px; opacity: .8; text-transform: uppercase; letter-spacing: .08em; }
+.plat-disney { background: linear-gradient(135deg, #0e3e8f, #0a1f4f); border-color: #2a5bc4; }
+.plat-hotstar { background: linear-gradient(135deg, #1f2bd1, #0c1145); border-color: #3b48ff; }
+.plat-netflix { background: #141414; border-color: #e50914; } .plat-netflix b { color: #e50914; }
+.plat-prime { background: #0f171e; border-color: #1a98ff; } .plat-prime b { color: #1a98ff; }
+.watch-note a { color: var(--muted); }
 .watch-note { color: var(--dim); font-size: 12.5px; margin: 8px 0 0; }
 .m-body { padding: 28px 30px; }
 .m-close { position: absolute; z-index: 5; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 18px; }
@@ -224,7 +233,7 @@ footer .in { max-width: 1280px; margin: 0 auto; }
   .modal .poster.m-thumb { width: 92px; border-radius: 10px; }
   .m-body h2 { font-size: 32px; padding-right: 36px; }
   .m-close { top: 10px; right: 10px; }
-  .m-actions .btn, .watch .btn { flex: 1 1 auto; text-align: center; }
+  .m-actions .btn, .watch .btn, .watch .plat { flex: 1 1 auto; text-align: center; }
   .conn button { flex-wrap: wrap; row-gap: 2px; }
   .conn i { flex-basis: 100%; margin-left: 19px; text-align: left; }
   .toolbar { top: 53px; }

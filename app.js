@@ -147,29 +147,42 @@
     const o = BY_ID[id]; if (!o) return "";
     return `<button data-open="${o.id}"><span class="dot" style="background:${phaseOf(o).color}"></span><b>${esc(o.title)}</b> <span style="color:var(--dim)">${year(o.release)}</span><i>${esc(note)}</i></button>`;
   }
-  /* where-to-watch links: JustWatch (local to the visitor's country), trailer, web search */
+  /* where-to-watch: one or two buttons that open the streaming service itself.
+     India (by time zone or language) gets JioHotstar; everyone else Disney+ / Netflix. */
   const CC = ((navigator.language || "en-US").split("-")[1] || "US").toLowerCase();
+  const TZ = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+  const INDIA = /Calcutta|Kolkata/.test(TZ) || CC === "in";
+  const SONY = new Set(["spider-man-2002", "spider-man-2", "spider-man-3", "amazing-spider-man", "venom", "venom-carnage",
+    "venom-last-dance", "into-spider-verse", "across-spider-verse", "beyond-spider-verse", "brand-new-day"]);
+  const RENT_ONLY = new Set(["blade-1998"]);
+  const PLATFORMS = {
+    hotstar: { name: "JioHotstar", url: q => `https://www.hotstar.com/in/explore?search_query=${q}` },
+    disney:  { name: "Disney+",    url: q => `https://www.disneyplus.com/search?q=${q}` },
+    netflix: { name: "Netflix",    url: q => `https://www.netflix.com/search?q=${q}` },
+    prime:   { name: "Prime Video", url: q => `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${q}` }
+  };
+  function platformsFor(t) {
+    if (RENT_ONLY.has(t.id)) return [["prime", "Rent / buy"]];
+    if (SONY.has(t.id)) return [["netflix", "Stream"], ["prime", "Rent / buy"]];
+    // Marvel Studios, Fox (X-Men, Deadpool, Logan...) and the Netflix Daredevil all live on Disney+ now
+    return [[INDIA ? "hotstar" : "disney", "Stream"]];
+  }
   function watchLinks(t, st) {
-    const name = t.title.replace(/[*]/g, "");
+    const name = t.title.replace(/[*]/g, "").replace(/\s*\(.*\)$/, "");
     const q = encodeURIComponent(name + (t.type === "film" ? " " + year(t.release) : ""));
     const L = (href, label, cls = "") => `<a class="btn ${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
     const trailer = L(`https://www.youtube.com/results?search_query=${q}+official+trailer`, "▶ Trailer");
-    let links, note;
-    if (st.key === "upcoming") {
-      links = [trailer];
-      note = "Not out yet — expected " + fmtDate(t.release) + (t.type === "film" ? " in theaters." : ".");
-    } else if (st.key === "now") {
-      links = [L(`https://www.google.com/search?q=${q}+showtimes+near+me`, "🎟 Find showtimes", "primary"), trailer];
-      note = "Now playing in theaters. Streaming comes later.";
-    } else {
-      links = [
-        L(`https://www.justwatch.com/${CC}/search?q=${encodeURIComponent(name)}`, "📺 Where to stream", "primary"),
-        L(`https://www.google.com/search?q=watch+${q}+online`, "Search streaming"),
-        trailer
-      ];
-      note = t.group === "mcu" ? "MCU titles usually stream on Disney+ (JioHotstar in India). JustWatch shows every service in your country." : "Shows every streaming, rent and buy option in your country.";
-    }
-    return `<h4>Watch</h4><div class="watch">${links.join("")}</div><p class="watch-note">${esc(note)}</p>`;
+    if (st.key === "upcoming")
+      return `<h4>Watch</h4><div class="watch">${trailer}</div><p class="watch-note">${esc("Not out yet — expected " + fmtDate(t.release) + (t.type === "film" ? " in theaters." : "."))}</p>`;
+    if (st.key === "now")
+      return `<h4>Watch</h4><div class="watch">${L(`https://www.google.com/search?q=${q}+showtimes+near+me`, "🎟 Find showtimes", "primary")}${trailer}</div><p class="watch-note">Now playing in theaters. Streaming comes later.</p>`;
+    const plats = platformsFor(t).map(([k, kind]) => {
+      const p = PLATFORMS[k];
+      return `<a class="plat plat-${k}" href="${p.url(encodeURIComponent(name))}" target="_blank" rel="noopener"><b>${p.name}</b><small>${kind}</small></a>`;
+    }).join("");
+    const more = `<a href="https://www.justwatch.com/${INDIA ? "in" : CC}/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener">other options in your country</a>`;
+    return `<h4>Where to watch</h4><div class="watch">${plats}${trailer}</div>
+      <p class="watch-note">Opens the title on the service. Catalogs differ by country — see ${more}.</p>`;
   }
   function ratingsBlock(t) {
     const L = ratingLinks(t);
