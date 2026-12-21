@@ -647,6 +647,16 @@
     history.replaceState(null, "", location.pathname); // so Back from the opened panel returns to the map, not the page before it
     setTimeout(() => { openPanel(N[hashId]); centerOn(N[hashId]); }, 2000);
   }
+  /* phones, first visit only: a tip about the gestures, gone for good once dismissed or the map is touched */
+  const hint = document.getElementById("mapHint");
+  let hintSeen = true;
+  try { hintSeen = !!localStorage.getItem("mwg-map-hint"); } catch (e) {}
+  if (hint && !hintSeen && MOBILE()) {
+    hint.hidden = false;
+    const done = () => { hint.hidden = true; try { localStorage.setItem("mwg-map-hint", "1"); } catch (e) {} };
+    document.getElementById("mapHintX").onclick = done;
+    cv.addEventListener("pointerdown", done, { once: true });
+  }
   // debug handle: MAP.tick(n) advances the animation n frames (useful when the tab is in the background)
   window.MAP = { N, cam, opts, tick: n => { for (let i = 0; i < n; i++) { step(); draw(); } } };
   loop();

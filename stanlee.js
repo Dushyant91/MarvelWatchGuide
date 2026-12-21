@@ -230,6 +230,23 @@
   startQuotes();
   reveal();
 
+  /* section links: highlight the section on screen, and keep its link in view in the scrolling row */
+  (function sectionLinks() {
+    const bar = $("slJump");
+    if (!bar || !("IntersectionObserver" in window)) return;
+    const links = [...bar.querySelectorAll("a")];
+    const setOn = id => links.forEach(a => {
+      const on = a.getAttribute("href") === "#" + id;
+      if (on && !a.classList.contains("on")) bar.scrollTo({ left: a.offsetLeft - 16, behavior: reduced ? "auto" : "smooth" });
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) setOn(e.target.id); });
+    }, { rootMargin: "-35% 0px -60% 0px" }); // the section crossing a line about a third down the screen
+    links.forEach(a => { const s = document.querySelector(a.getAttribute("href")); if (s) io.observe(s); });
+  })();
+
   // the portrait, character art and artist photos
   const portrait = $("portrait");
   portrait.dataset.img = "Stan_Lee"; portrait.dataset.alt = "Stan Lee";

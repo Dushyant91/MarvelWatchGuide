@@ -25,8 +25,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
 <nav class="nav">
@@ -45,6 +48,7 @@
     <p class="lead">From Captain America in 1942 to Avengers: Doomsday and Secret Wars — every MCU film and series, plus the X-Men, Spider-Man and other multiverse films they pull in. Tap any title for details and connections.</p>
     <div class="stats" id="stats"></div>
     <div class="next-up" id="nextUp"></div>
+    <button class="btn primary continue-btn" id="continueBtn" hidden></button>
     <div class="progress"><span id="progText">0 watched</span><div class="bar"><i id="progBar"></i></div><button class="linkbtn" id="backupW" title="Save or restore your watched list">Backup</button><button class="linkbtn" id="resetW">Reset</button></div>
     <div class="backup" id="backupBox" hidden>
       <p><b>Your progress is saved in this browser automatically.</b> It is lost only if you clear site data or use a private window. To keep a copy, or move it to another phone or browser, save this link and open it there:</p>
@@ -80,7 +84,7 @@
 
 <section class="horizon-sec">
   <div class="in">
-    <div class="section-h" style="--sc:#8a8f98"><span class="sw"></span><h2 class="display">On the horizon</h2><small>Announced · no release date yet</small></div>
+    <div class="section-h" id="horizonH" style="--sc:#8a8f98"><span class="sw"></span><h2 class="display">On the horizon</h2><small>Announced · no release date yet</small></div>
     <div class="horizon" id="horizon"></div>
   </div>
 </section>
@@ -92,10 +96,14 @@
   </div>
 </footer>
 
+<!-- jump between sections of the long list -->
+<button class="jump-btn" id="jumpBtn" aria-label="Jump to a section" aria-expanded="false" aria-controls="jumpMenu" hidden>☰</button>
+<div class="jump-menu" id="jumpMenu" role="menu" hidden></div>
+
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=42"></script>
-<script src="shared.js?v=42"></script>
-<script src="app.js?v=42"></script>
+<script src="data.js?v=43"></script>
+<script src="shared.js?v=43"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

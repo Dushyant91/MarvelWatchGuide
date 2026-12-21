@@ -25,8 +25,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
 <style>
   html, body { height: 100%; overflow: hidden; }
   #stage { position: fixed; inset: 57px 0 0 0; }
@@ -70,6 +73,25 @@
   :root[data-theme="light"] .hud h1, :root[data-theme="light"] .hud p { text-shadow: none; }
   :root[data-theme="light"] .panel { background: rgba(255,255,255,.95); }
   .p-head { display: none; }
+  /* first visit on a phone: a one-time tip about the gestures (desktop shows the explanation in the corner instead) */
+  .map-hint { position: absolute; z-index: 15; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px;
+    padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    font-size: 14px; line-height: 1.35; color: var(--text2); animation: rise .4s .6s both; }
+  .map-hint[hidden] { display: none; }
+  .map-hint b { color: var(--text); }
+  .map-hint button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--panel2); font-size: 16px; }
+  @media (min-width: 761px) { .map-hint { display: none !important; } }
+  /* phones held sideways (wide but short): drop the heading, text and legend so the controls fit
+     above the zoom buttons instead of running under them */
+  @media (max-height: 500px) and (min-width: 761px) {
+    .hud { top: 10px; gap: 8px; max-width: 380px; }
+    .hud h1, .hud > p, .legend { display: none; }
+    .ctrl .seg button, .ctrl .chip-toggle { min-height: 40px; white-space: nowrap; }
+    .find { min-height: 44px; }
+    .zoom { bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .zoom button { width: 44px; height: 44px; }
+    .panel { top: 10px; bottom: 10px; }
+  }
   @media (max-width: 760px) {
     #stage { top: 56px; }
     /* compact HUD: one swipeable row with the layout switch and filters, then search */
@@ -148,10 +170,11 @@
   <div class="tip" id="tip"></div>
   <div class="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="zfit" title="Fit" aria-label="Show the whole map">⤢</button></div>
   <aside class="panel" id="panel" aria-label="Title details"></aside>
+  <div class="map-hint" id="mapHint" role="note" hidden><span><b>Pinch</b> to zoom · <b>drag</b> to move · <b>tap a title</b> to see what to watch first</span><button id="mapHintX" aria-label="Got it, hide this tip">✕</button></div>
 </div>
 
-<script src="data.js?v=42"></script>
-<script src="shared.js?v=42"></script>
-<script src="web.js?v=42"></script>
+<script src="data.js?v=43"></script>
+<script src="shared.js?v=43"></script>
+<script src="web.js?v=43"></script>
 </body>
 </html>

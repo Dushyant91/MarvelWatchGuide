@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap");
+/* fonts are linked from each page's <head> (with preconnect), not @imported here, so they start downloading sooner */
 
 :root {
   --bg: #07080c;
@@ -461,3 +461,42 @@ footer .in { max-width: 1280px; margin: 0 auto; }
 :root[data-theme="light"] .hero::before { opacity: .55; }
 :root[data-theme="light"] .card { box-shadow: 0 1px 3px rgba(20,25,40,.06); }
 :root[data-theme="light"] .modal-bg { background: rgba(30,32,45,.45); }
+
+/* "Continue": jumps to the next title you haven't watched */
+.continue-btn { display: flex; align-items: center; gap: 10px; margin-top: 16px; min-height: 48px; padding: 10px 18px; max-width: 100%; text-align: left; }
+.continue-btn[hidden] { display: none; }
+.continue-btn .cb-k { flex: none; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.continue-btn .cb-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+
+/* jump between sections: a floating button and its menu */
+.section-h { scroll-margin-top: 140px; }
+.jump-btn { position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(10px); color: var(--text); font-size: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.jump-btn[hidden] { display: none; }
+.jump-btn.on { background: var(--text); color: var(--on-text); }
+.jump-menu { position: fixed; z-index: 36; right: max(16px, env(safe-area-inset-right)); bottom: calc(78px + env(safe-area-inset-bottom)); width: min(300px, calc(100vw - 32px));
+  max-height: min(70vh, 460px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(0,0,0,.45); animation: pop .18s ease-out; }
+.jump-menu[hidden] { display: none; }
+.jump-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; text-align: left; font-weight: 600; font-size: 14px; }
+.jump-menu button:hover, .jump-menu button:focus-visible { background: var(--panel2); outline: none; }
+.jump-menu .sw { width: 6px; height: 18px; border-radius: 3px; flex: none; }
+.jump-menu small { margin-left: auto; color: var(--muted); font-weight: 500; }
+
+@media (max-width: 760px) {
+  .section-h { scroll-margin-top: 128px; }
+  .continue-btn { width: 100%; margin-top: 14px; }
+  .r-none { font-size: 12px; }
+  /* a grab handle on the sheet: it can be dragged down to close */
+  .modal::before { content: ""; position: absolute; z-index: 6; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--line); }
+}
+
+/* phones held sideways: the screen is short, so only the toolbar stays pinned (the nav scrolls away) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .nav { position: relative; }
+  .toolbar { top: 0; }
+  .section-h { scroll-margin-top: 80px; }
+  .hero { padding-top: 22px; padding-bottom: 18px; }
+  .hero h1 { font-size: 44px; }
+  .modal-bg { padding: 8px 24px 0; }
+}

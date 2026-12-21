@@ -94,13 +94,66 @@
     localStorage.setItem("mwg-ui", JSON.stringify({ ...state, q: "" }));
     const groups = sections().filter(g => g.items.length);
     let n = 0;
-    const html = groups.map(g => `
-      <div class="section-h" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} title${g.items.length === 1 ? "" : "s"}</small></div>
+    const html = groups.map((g, i) => `
+      <div class="section-h" id="sec-${i}" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} title${g.items.length === 1 ? "" : "s"}</small></div>
       <div class="grid ${state.view === "list" ? "list" : ""}">${g.items.map(t => card(t, ++n)).join("")}</div>`).join("");
     document.getElementById("main").innerHTML = html || `<div class="empty">${state.q ? `Nothing matches “${esc(state.q)}”${state.essential || !state.film || !state.series ? " with these filters on — try turning them off." : ". Try a title, hero, actor, director or year."}` : "Nothing matches — try clearing filters."}</div>`;
     syncControls();
     renderProgress();
+    renderContinue();
+    buildJumpMenu(groups);
   }
+
+  /* "Continue": the first released title in the current order that isn't marked watched */
+  const continueBtn = document.getElementById("continueBtn");
+  function nextToWatch() { return seq.find(t => !Watched.has(t.id) && statusOf(t).key !== "upcoming"); }
+  function renderContinue() {
+    const t = nextToWatch();
+    continueBtn.hidden = !t;
+    if (!t) return;
+    const started = seq.some(x => Watched.has(x.id));
+    continueBtn.innerHTML = `<span class="cb-k">${started ? "▶ Continue" : "▶ Start here"}</span><span class="cb-t">${esc(t.title)}</span>`;
+    continueBtn.dataset.id = t.id;
+  }
+  continueBtn.onclick = () => {
+    const id = continueBtn.dataset.id, card = document.querySelector(`.card[data-id="${id}"]`);
+    // put its card on screen behind the details, so closing them leaves you at your place in the list
+    if (card) card.scrollIntoView({ block: "center" });
+    openModal(id);
+  };
+
+  /* jump menu: a floating button, once you are in the list, that lists every section */
+  const jumpBtn = document.getElementById("jumpBtn"), jumpMenu = document.getElementById("jumpMenu");
+  const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  function buildJumpMenu(groups) {
+    const items = groups.map((g, i) => `<button role="menuitem" data-jump="sec-${i}"><span class="sw" style="background:${g.color}"></span>${esc(g.title)}<small>${g.items.length}</small></button>`);
+    if (HORIZON.length) items.push(`<button role="menuitem" data-jump="horizonH"><span class="sw" style="background:#8a8f98"></span>On the horizon</button>`);
+    jumpMenu.innerHTML = `<button role="menuitem" data-jump="top">↑ Back to top</button>${items.join("")}`;
+  }
+  function setJumpMenu(open) {
+    jumpMenu.hidden = !open;
+    jumpBtn.setAttribute("aria-expanded", open);
+    jumpBtn.classList.toggle("on", open);
+    if (open) jumpMenu.querySelector("button").focus({ preventScroll: true });
+  }
+  jumpBtn.onclick = e => { e.stopPropagation(); setJumpMenu(jumpMenu.hidden); };
+  jumpMenu.addEventListener("click", e => {
+    const b = e.target.closest("[data-jump]");
+    if (!b) return;
+    e.stopPropagation();
+    setJumpMenu(false);
+    if (b.dataset.jump === "top") window.scrollTo({ top: 0, behavior: smooth() });
+    else document.getElementById(b.dataset.jump).scrollIntoView({ behavior: smooth(), block: "start" });
+  });
+  document.addEventListener("click", e => { if (!jumpMenu.hidden && !jumpMenu.contains(e.target) && !jumpBtn.contains(e.target)) setJumpMenu(false); }, true);
+  // the button shows once the list has scrolled into view
+  let jumpTick = false;
+  const updateJump = () => {
+    jumpTick = false;
+    const show = document.getElementById("main").getBoundingClientRect().top < innerHeight * 0.4;
+    if (jumpBtn.hidden === show) { jumpBtn.hidden = !show; if (!show) setJumpMenu(false); }
+  };
+  addEventListener("scroll", () => { if (!jumpTick) { jumpTick = true; requestAnimationFrame(updateJump); } }, { passive: true });
 
   function syncControls() {
     document.querySelectorAll("#orderSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.order));
@@ -301,6 +354,7 @@
   function hideModal() {
     const wasOpen = bg.classList.contains("open");
     bg.classList.remove("open"); document.body.style.overflow = "";
+    modal.style.transform = ""; modal.style.transition = ""; // left over from a swipe-to-close
     behind().forEach(el => (el.inert = false));
     if (wasOpen && opener && document.contains(opener)) opener.focus({ preventScroll: true });
     opener = null;
@@ -314,6 +368,49 @@
     const id = location.hash.slice(1);
     if (BY_ID[id]) openModal(id, false); else hideModal();
   });
+
+  /* phones: drag the sheet down to close it (when it is scrolled to the top),
+     swipe left or right for the next or previous title */
+  (function sheetGestures() {
+    const PHONE = matchMedia("(max-width: 760px)");
+    let sx = 0, sy = 0, t0 = 0, mode = "none";
+    const settle = () => { modal.style.transition = "transform .25s ease"; modal.style.transform = ""; };
+    bg.addEventListener("touchstart", e => {
+      mode = PHONE.matches && e.touches.length === 1 && !e.target.closest("input, textarea, select") ? "" : "none";
+      if (mode === "none") return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    bg.addEventListener("touchmove", e => {
+      if (mode === "none") return;
+      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (!mode) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.5) mode = "x";
+        else if (dy > 0 && bg.scrollTop <= 0) mode = "down"; // only from the top, otherwise it is a normal scroll
+        else { mode = "none"; return; }
+      }
+      modal.style.transition = "none";
+      modal.style.transform = mode === "down" ? `translateY(${Math.max(0, dy)}px)` : `translateX(${dx * 0.35}px)`;
+    }, { passive: true });
+    const end = e => {
+      if (mode === "none" || !mode) { mode = "none"; return; }
+      const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy, quick = Date.now() - t0 < 300;
+      if (mode === "down" && (dy > 140 || (quick && dy > 60))) {
+        modal.style.transition = "transform .2s ease"; modal.style.transform = "translateY(100%)";
+        setTimeout(closeModal, 180); // hideModal clears the transform
+      } else if (mode === "x" && (Math.abs(dx) > 80 || (quick && Math.abs(dx) > 40))) {
+        const nav = modal.querySelector(dx < 0 ? '.m-nav[aria-label^="Next"]' : '.m-nav[aria-label^="Previous"]');
+        if (nav) {
+          modal.style.transition = ""; modal.style.transform = "";
+          openModal(nav.dataset.open);
+          if (modal.animate) modal.animate([{ transform: `translateX(${dx < 0 ? 48 : -48}px)`, opacity: 0.3 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" });
+        } else settle(); // first or last title: spring back
+      } else settle();
+      mode = "none";
+    };
+    bg.addEventListener("touchend", end);
+    bg.addEventListener("touchcancel", () => { if (mode !== "none") settle(); mode = "none"; });
+  })();
 
   /* ---------- events ---------- */
   document.addEventListener("click", e => {
@@ -339,6 +436,7 @@
     filterBtn.setAttribute("aria-expanded", open);
   };
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !jumpMenu.hidden) { setJumpMenu(false); return jumpBtn.focus(); }
     if (e.key === "Escape") return closeModal();
     // keep Tab inside the open dialog
     if (e.key === "Tab" && bg.classList.contains("open")) {

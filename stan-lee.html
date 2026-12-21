@@ -25,9 +25,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=42">
-<link rel="stylesheet" href="stan-lee.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="stan-lee.css?v=43">
 </head>
 <body class="sl">
 <nav class="nav">
@@ -57,6 +60,15 @@
   </div>
   <div class="sl-stats" id="slStats"></div>
 </header>
+
+<nav class="sl-jump" id="slJump" aria-label="Sections on this page">
+  <a href="#story">His story</a>
+  <a href="#creations">Characters</a>
+  <a href="#together">The artists</a>
+  <a href="#cameos">Cameo hunt</a>
+  <a href="#soapbox">Soapbox</a>
+  <a href="#tribute">Thank you</a>
+</nav>
 
 <main class="sl-main">
   <section id="story">
@@ -119,9 +131,9 @@
   </div>
 </footer>
 
-<script src="data.js?v=42"></script>
-<script src="shared.js?v=42"></script>
-<script src="stanlee-data.js?v=42"></script>
-<script src="stanlee.js?v=42"></script>
+<script src="data.js?v=43"></script>
+<script src="shared.js?v=43"></script>
+<script src="stanlee-data.js?v=43"></script>
+<script src="stanlee.js?v=43"></script>
 </body>
 </html>
