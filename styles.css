@@ -1,4 +1,4 @@
-/* fonts are linked from each page's <head> (with preconnect), not @imported here, so they start downloading sooner */
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
   --bg: #07080c;
