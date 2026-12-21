@@ -41,6 +41,40 @@
   window.year = iso => iso.slice(0, 4);
   window.typeLabel = t => (t.type === "film" ? "Film" : t.type === "series" ? "Series" : "Special");
   window.phaseOf = t => PHASES[t.phase];
+  /* ---------- search ----------
+     forgiving match used by both pages: ignores case, accents and punctuation ("spiderman",
+     "avengers endgame"), every word must start a word in the title's details (any order),
+     and "phase 3" / "phase three" matches that Phase only */
+  const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  const HAY = new Map();
+  function hayOf(t) {
+    let h = HAY.get(t.id);
+    if (!h) {
+      const ph = PHASES[t.phase];
+      const txt = " " + norm([t.title, t.director, (t.intro || []).join(" "), (window.CAST || {})[t.id], t.universe, t.setting, t.release.slice(0, 4),
+        t.group === "mcu" ? `phase${t.phase} ${ph.saga} mcu` : "multiverse legacy", typeLabel(t), t.synopsis].join(" "));
+      h = { txt, tight: txt.replace(/ /g, "") };
+      HAY.set(t.id, h);
+    }
+    return h;
+  }
+  /* fan nicknames, swapped for the names the data uses */
+  const ALIAS = { spidey: "spider man", spiderman: "spider man", cap: "captain america",
+    starlord: "star lord", rdj: "robert downey", tchalla: "t challa", doc: "doctor", dr: "doctor",
+    mj: "michelle", shellhead: "iron man", fury: "nick fury", gotg: "guardians galaxy", ff: "fantastic four",
+    xmen: "x men", antman: "ant man", wolvie: "wolverine", hulkbuster: "hulk", ock: "octopus" };
+  const unalias = s => s.split(" ").map(w => ALIAS[w] || w).join(" ");
+  window.normQuery = q => unalias(norm(q)).replace(/\bphase (\d|one|two|three|four|five|six)\b/g, (m, n) => "phase" + (NUMW[n] || n));
+  window.matchesQuery = function (t, q) {
+    const nq = normQuery(q);
+    if (!nq) return true;
+    const h = hayOf(t);
+    if (nq.split(" ").every(w => h.txt.includes(" " + w))) return true;
+    const tight = nq.replace(/ /g, "");
+    return tight.length >= 5 && h.tight.includes(tight);
+  };
   window.esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ---------- watched progress ----------
@@ -122,14 +156,21 @@
   };
 
   /* ---------- posters from Wikipedia page thumbnails ---------- */
-  const PKEY = "mwg-posters-v3";
-  const cache = JSON.parse(localStorage.getItem(PKEY) || "{}");
+  /* each lookup is dated: a found poster is checked again after 30 days (upcoming titles swap
+     teasers for final posters) and "no poster yet" after 3 days. Logo-shaped images (wider than
+     tall) are remembered as "wide" so they are shown whole instead of cropped. */
+  const PKEY = "mwg-posters-v3", AKEY = "mwg-posters-at", WIDEKEY = "mwg-posters-wide";
+  const DAY = 864e5;
+  const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
+  const cache = readJSON(PKEY), at = readJSON(AKEY), wide = readJSON(WIDEKEY);
+  const stale = id => !(id in cache) || !at[id] || Date.now() - at[id] > (cache[id] ? 30 : 3) * DAY;
   const listeners = [];
   window.Posters = {
     get: id => cache[id] || null,
+    isWide: id => !!wide[id],
     onLoad: fn => listeners.push(fn),
     async load() {
-      const need = TITLES.filter(t => t.wiki && !(t.id in cache));
+      const need = TITLES.filter(t => t.wiki && stale(t.id));
       for (let i = 0; i < need.length; i += 45) {
         const chunk = need.slice(i, i + 45);
         const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1" +
@@ -145,11 +186,19 @@
           (q.normalized || []).forEach(n => Object.keys(map).forEach(k => map[k] === n.from && (map[k] = n.to)));
           (q.redirects || []).forEach(r => Object.keys(map).forEach(k => map[k] === r.from && (map[k] = r.to)));
           const pages = {};
-          Object.values(q.pages || {}).forEach(p => (pages[p.title] = p.thumbnail ? p.thumbnail.source : ""));
-          chunk.forEach(t => { cache[t.id] = pages[map[t.wiki.replace(/_/g, " ")]] || ""; });
+          Object.values(q.pages || {}).forEach(p => (pages[p.title] = p.thumbnail || null));
+          const now = Date.now();
+          chunk.forEach(t => {
+            const th = pages[map[t.wiki.replace(/_/g, " ")]];
+            const fresh = th ? th.source : "";
+            // a failed re-check never wipes a poster that was found before
+            if (fresh || !cache[t.id]) cache[t.id] = fresh;
+            if (th) { if (th.width > th.height * 1.2) wide[t.id] = 1; else delete wide[t.id]; }
+            at[t.id] = now;
+          });
         } catch (e) { /* offline: keep generated art */ }
       }
-      try { localStorage.setItem(PKEY, JSON.stringify(cache)); } catch (e) {}
+      try { localStorage.setItem(PKEY, JSON.stringify(cache)); localStorage.setItem(AKEY, JSON.stringify(at)); localStorage.setItem(WIDEKEY, JSON.stringify(wide)); } catch (e) {}
       listeners.forEach(fn => fn());
     }
   };
@@ -159,6 +208,9 @@
     const out = [];
     if (t.imdb != null) out.push(`<span class="r r-imdb" title="IMDb user rating"><b>IMDb</b> ${t.imdb.toFixed(1)}</span>`);
     if (t.rt != null) out.push(`<span class="r r-rt ${t.rt >= 60 ? "fresh" : "rotten"}" title="Rotten Tomatoes critics score">${t.rt >= 60 ? "🍅" : "🟢"} ${t.rt}%</span>`);
+    // released but no score yet: a muted pill keeps the card the same shape as its neighbours
+    if (!out.length && t.release <= new Date().toISOString().slice(0, 10))
+      out.push(`<span class="r r-none" title="No ratings yet">Not rated yet</span>`);
     return out.length ? `<div class="rates">${out.join("")}</div>` : "";
   };
   window.ratingLinks = function (t) {
@@ -170,20 +222,33 @@
     };
   };
 
-  /* generated fallback poster art (used until/unless a real thumbnail loads) */
-  window.posterHTML = function (t, cls = "") {
+  /* Wikipedia thumbnails come at 500px; small spots (list rows, avatars) ask for a smaller
+     standard size instead, so phones download a fraction of the bytes. Only scaled thumbnails
+     ("/thumb/.../500px-Name.jpg") can be resized; originals are left as they are. */
+  const THUMB_SIZES = [120, 250, 330, 500];
+  window.thumbAt = function (src, cssW) {
+    if (!src || !cssW) return src;
+    const want = cssW * Math.min(2, window.devicePixelRatio || 1);
+    const size = THUMB_SIZES.find(s => s >= want) || 500;
+    return src.replace(/\/thumb\/(.+)\/(\d+)px-([^/?]+)(\?.*)?$/, (m, path, w, file, q) => +w > size ? `/thumb/${path}/${size}px-${file}${q || ""}` : m);
+  };
+
+  /* generated fallback poster art (used until/unless a real thumbnail loads).
+     w: about how wide the poster is shown, in CSS px */
+  window.posterHTML = function (t, cls = "", w = 500) {
     const c = phaseOf(t).color;
-    const src = Posters.get(t.id);
+    const src = thumbAt(Posters.get(t.id), w);
     const img = src ? `<img src="${esc(src)}" alt="${esc(t.title)} poster" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-    return `<div class="poster ${cls}" data-poster="${t.id}" style="--pc:${c}">
+    return `<div class="poster ${cls}${Posters.isWide(t.id) ? " wide" : ""}" data-poster="${t.id}" style="--pc:${c}">
       <div class="poster-art"><span>${esc(t.title.replace(/\(.*\)/, ""))}</span><small>${year(t.release)}</small></div>${img}</div>`;
   };
   window.refreshPosters = function (root = document) {
     root.querySelectorAll("[data-poster]").forEach(el => {
       const src = Posters.get(el.dataset.poster);
+      el.classList.toggle("wide", Posters.isWide(el.dataset.poster));
       if (src && !el.querySelector("img")) {
         const im = new Image();
-        im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = src;
+        im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = thumbAt(src, el.clientWidth || 500);
         im.onerror = () => im.remove();
         el.appendChild(im);
       }
@@ -237,7 +302,12 @@
       <circle class="shock" cx="40" cy="46" r="10" fill="none" stroke="#ffd86b" stroke-width="2"/>
     </svg>`;
   }
-  const setTheme = next => { document.documentElement.dataset.theme = next; try { localStorage.setItem("mwg-theme", next); } catch (e) {} };
+  const setTheme = next => {
+    document.documentElement.dataset.theme = next;
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.content = next === "light" ? "#f4f5f9" : "#07080c"; // the phone's browser bar follows the theme
+    try { localStorage.setItem("mwg-theme", next); } catch (e) {}
+  };
 
   /* dust: a ragged edge sweeps from the gauntlet's side (right → left). Behind it the new
      theme shows, and specks in the old theme's colours peel off the edge and blow away

@@ -35,7 +35,10 @@
       const src = imgFor(el.dataset.img);
       if (src && !el.querySelector("img")) {
         const im = new Image();
-        im.alt = el.dataset.alt || ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = src;
+        im.alt = el.dataset.alt || ""; im.referrerPolicy = "no-referrer";
+        // the portrait is at the top of the page: fetch it straight away; the rest wait until scrolled near
+        if (el.id === "portrait") { im.loading = "eager"; im.fetchPriority = "high"; } else im.loading = "lazy";
+        im.src = thumbAt(src, el.clientWidth || 500); // small spots (artist avatars) get a smaller file
         im.onerror = () => im.remove();
         el.appendChild(im);
       }
@@ -49,7 +52,7 @@
     const total = cameoIds.reduce((a, id) => a + money(BY_ID[id].box), 0);
     const mcu = cameoIds.filter(id => BY_ID[id].group === "mcu").length;
     const stats = [
-      [CREATIONS.length + "+", "Characters on this page he co-created"],
+      [CREATIONS.length, "Characters he co-created, below"],
       [cameoIds.length, "Screen cameos to hunt"],
       [mcu, "MCU films with a cameo"],
       ["$" + (total / 1000).toFixed(1) + "B", "Box office of those films"],
@@ -99,12 +102,12 @@
     const list = cameoIds.map(id => BY_ID[id]).sort((a, b) => a.release.localeCompare(b.release))
       .filter(t => cmFilter === "all" || t.group === cmFilter);
     $("cmGrid").innerHTML = list.map(t => `<article class="cm${spotted.has(t.id) ? " got" : ""}" data-id="${t.id}">
-      ${posterHTML(t, "cm-poster")}
+      ${posterHTML(t, "cm-poster", 82)}
       <div class="cm-body">
         <div class="cm-meta">${year(t.release)} · ${t.group === "mcu" ? "MCU" : esc(t.universe || "Marvel")}</div>
         <h3><a href="index.html#${t.id}">${esc(t.title)}</a></h3>
         <p>${esc(CAMEOS[t.id])}</p>
-        <button class="cm-btn" data-spot="${t.id}" aria-pressed="${spotted.has(t.id)}">${spotted.has(t.id) ? "✓ Spotted" : "Spotted it"}</button>
+        <button class="cm-btn" data-spot="${t.id}" aria-pressed="${spotted.has(t.id)}" aria-label="Spotted Stan in ${esc(t.title)}">${spotted.has(t.id) ? "✓ Spotted" : "Spotted it"}</button>
       </div></article>`).join("");
     updateCount();
   }

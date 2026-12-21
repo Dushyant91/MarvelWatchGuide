@@ -30,14 +30,12 @@
   }
 
   function passes(t) {
-    if (t.group === "related" && !state.related) return false;
+    // a search also looks through the multiverse films, so "Logan" finds Logan with that filter off
+    if (t.group === "related" && !state.related && !state.q) return false;
     if (t.type === "film" && !state.film && t.group === "mcu") return false;
     if (t.type !== "film" && !state.series) return false;
     if (state.essential && !t.essential) return false;
-    if (state.q) {
-      const hay = (t.title + " " + t.director + " " + (t.intro || []).join(" ") + " " + (t.universe || "") + " " + t.synopsis).toLowerCase();
-      if (!hay.includes(state.q)) return false;
-    }
+    if (state.q && !matchesQuery(t, state.q)) return false;
     return true;
   }
 
@@ -46,7 +44,7 @@
 
   function sections() {
     if (state.order === "story") {
-      const list = (state.related ? fullStory() : storySeq).filter(passes);
+      const list = (state.related || state.q ? fullStory() : storySeq).filter(passes);
       seq = list;
       const groups = ERAS.map((e, i) => ({ title: e[1], sub: "In-universe " + e[2], color: ERA_COLORS[i], items: [] }));
       list.forEach(t => {
@@ -76,13 +74,14 @@
     if (st.key === "now") tags.push(`<span class="tag now">${releaseText(t)}</span>`);
     if (t.essential) tags.push(`<span class="tag ess">★ Key</span>`);
     const prep = t.before ? `<div class="prep">Watch before <b>${esc(BY_ID[t.before].title)}</b></div>` : "";
+    const wl = (w ? "Watched: " : "Mark as watched: ") + t.title;
     return `<article class="card ${w ? "watched" : ""}" style="--pc:${ph.color};animation-delay:${Math.min(n, 20) * 25}ms" data-id="${t.id}">
-      <span class="num">${n}</span>
-      <button class="w-btn" data-w="${t.id}" title="${w ? "Mark as not watched" : "Mark as watched"}">${w ? "✓" : "＋"}</button>
-      ${posterHTML(t)}
+      <span class="num" aria-hidden="true">${n}</span>
+      <button class="w-btn" data-w="${t.id}" title="${w ? "Mark as not watched" : "Mark as watched"}" aria-label="${esc(wl)}" aria-pressed="${w}">${w ? "✓" : "＋"}</button>
+      ${posterHTML(t, "", state.view === "list" ? 74 : 200)}
       <div class="card-body">
-        <h3 class="card-title">${esc(t.title)}</h3>
-        <div class="meta"><span>${year(t.release)}</span><span>${fmtRuntime(t.runtime, t)}</span>${t.eps ? `<span>${t.eps} eps</span>` : ""}<span>⏱ ${esc(t.setting)}</span></div>
+        <h3 class="card-title"><a class="card-link" href="#${t.id}">${esc(t.title)}</a></h3>
+        <div class="meta"><span>${year(t.release)}</span><span>${fmtRuntime(t.runtime, t)}</span>${t.eps ? `<span>${t.eps} eps</span>` : ""}${t.setting && t.setting !== "Unknown" ? `<span class="setin" title="When the story takes place">${/^(\d|Dec )/.test(t.setting) ? "Set in " : ""}${esc(t.setting)}</span>` : ""}</div>
         ${ratingsHTML(t)}
         <div class="tags">${tags.join("")}</div>${prep}
       </div>
@@ -94,9 +93,9 @@
     const groups = sections().filter(g => g.items.length);
     let n = 0;
     const html = groups.map(g => `
-      <div class="section-h" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} titles</small></div>
+      <div class="section-h" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} title${g.items.length === 1 ? "" : "s"}</small></div>
       <div class="grid ${state.view === "list" ? "list" : ""}">${g.items.map(t => card(t, ++n)).join("")}</div>`).join("");
-    document.getElementById("main").innerHTML = html || `<div class="empty">Nothing matches — try clearing filters.</div>`;
+    document.getElementById("main").innerHTML = html || `<div class="empty">${state.q ? `Nothing matches “${esc(state.q)}”${state.essential || !state.film || !state.series ? " with these filters on — try turning them off." : ". Try a title, hero, actor, director or year."}` : "Nothing matches — try clearing filters."}</div>`;
     syncControls();
     renderProgress();
   }
@@ -105,6 +104,9 @@
     document.querySelectorAll("#orderSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.order));
     document.querySelectorAll("#viewSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.view));
     document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", !!state[b.dataset.f]));
+    // how many settings differ from the defaults, shown on the phone's Filters button
+    const changed = [state.order !== "story", !state.film, !state.series, state.related, state.essential, state.view !== "grid"].filter(Boolean).length;
+    document.getElementById("filterCount").textContent = changed || "";
   }
 
   function renderStats() {
@@ -116,8 +118,8 @@
     const stats = [
       [films.length, "MCU films"],
       [shows.length, "Series & specials"],
-      [Math.round(filmMins / 60) + "h", "All released films"],
-      [Math.round(mins / 60) + "h", "Films + series"],
+      [Math.round(filmMins / 60) + "h", "To watch every film"],
+      [Math.round(mins / 60) + "h", "Films and series"],
       [related.length, "Multiverse titles"],
       [`2008–${year(films[films.length - 1].release)}`, "Release span"]
     ];
@@ -128,7 +130,7 @@
     document.getElementById("nextUp").innerHTML = upcoming.map(t => {
       const st = statusOf(t);
       const k = st.key === "upcoming" ? "Expected release" : "Now in theaters";
-      return `<div class="next-card" data-id="${t.id}">${posterHTML(t)}<div><div class="k">${k}</div><div class="t">${esc(t.title)}</div><div class="d">${fmtDate(t.release)} · ${esc(t.director)}</div></div></div>`;
+      return `<div class="next-card" data-id="${t.id}">${posterHTML(t, "", 56)}<div><div class="k">${k}</div><div class="t"><a class="card-link" href="#${t.id}">${esc(t.title)}</a></div><div class="d">${fmtDate(t.release)} · ${esc(t.director)}</div></div></div>`;
     }).join("");
     const STAGES = ["Early stage", "In development", "In production"];
     document.getElementById("horizon").innerHTML = HORIZON.map(h => {
@@ -153,6 +155,13 @@
 
   /* ---------- modal ---------- */
   const bg = document.getElementById("modalBg"), modal = document.getElementById("modal");
+  // a real dialog for screen readers: named by its title, and the page behind it is made inert while it is open
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "mTitle");
+  modal.tabIndex = -1;
+  let opener = null; // what had focus before the dialog opened, so closing can put it back
+  const behind = () => [...document.body.children].filter(el => el !== bg && el.tagName !== "SCRIPT");
   function connRow([id, note]) {
     const o = BY_ID[id]; if (!o) return "";
     return `<button data-open="${o.id}"><span class="dot" style="background:${phaseOf(o).color}"></span><b>${esc(o.title)}</b> <span style="color:var(--dim)">${year(o.release)}</span><i>${esc(note)}</i></button>`;
@@ -221,7 +230,8 @@
                             : box(L.rt, "rt none", "Rotten Tomatoes", "—", statusOf(t).key === "released" ? "Check RT ↗" : "Not reviewed yet ↗");
     return `<div class="rboxes">${imdb}${rt}</div>`;
   }
-  function openModal(id) {
+  let shownId = null;
+  function openModal(id, push = true) {
     const t = BY_ID[id]; if (!t) return;
     const ph = phaseOf(t), st = statusOf(t);
     const idx = seq.findIndex(x => x.id === id);
@@ -240,15 +250,16 @@
       ["Watch-order #", idx >= 0 ? `${idx + 1} of ${seq.length}` : "—"]
     ];
     const w = Watched.has(t.id);
+    const wasOpen = bg.classList.contains("open");
     modal.style.setProperty("--pc", ph.color);
     modal.innerHTML = `
       <button class="m-close" data-close aria-label="Close">✕</button>
       <div class="m-body">
         <div class="m-head">
-          ${posterHTML(t, "m-thumb")}
+          ${posterHTML(t, "m-thumb", 140)}
           <div class="m-headtext">
             <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? "Related / multiverse" : ph.name}${t.essential ? " · ★ Key title" : ""}</div>
-            <h2 class="display">${esc(t.title)}</h2>
+            <h2 class="display" id="mTitle">${esc(t.title)}</h2>
             <div class="m-sub">${year(t.release)} · ${esc(fmtRuntime(t.runtime, t))} · ${esc(t.director)}</div>
           </div>
         </div>
@@ -262,19 +273,45 @@
         ${t.deps.length ? `<h4>Builds on (watch these first)</h4><div class="conn">${t.deps.map(connRow).join("")}</div>` : ""}
         ${t.leadsTo.length ? `<h4>Leads into</h4><div class="conn">${t.leadsTo.map(connRow).join("")}</div>` : ""}
         <div class="m-actions">
-          <button class="btn ${w ? "ok" : "primary"}" data-w="${t.id}">${w ? "✓ Watched" : "Mark as watched"}</button>
           <a class="btn" href="${wikiURL(t)}" target="_blank" rel="noopener">Wikipedia ↗</a>
           <a class="btn" href="connections.html#${t.id}">See on map</a>
-          ${prev ? `<button class="btn" data-open="${prev.id}">← ${esc(prev.title)}</button>` : ""}
-          ${next ? `<button class="btn" data-open="${next.id}">Next: ${esc(next.title)} →</button>` : ""}
+        </div>
+        <div class="m-bar">
+          ${prev ? `<button class="btn m-nav" data-open="${prev.id}" aria-label="Previous: ${esc(prev.title)}">←<span class="m-nt"> ${esc(prev.title)}</span></button>` : ""}
+          <button class="btn m-watch ${w ? "ok" : "primary"}" data-w="${t.id}" aria-pressed="${w}">${w ? "✓ Watched" : "Mark as watched"}</button>
+          ${next ? `<button class="btn m-nav" data-open="${next.id}" aria-label="Next: ${esc(next.title)}"><span class="m-nt">${esc(next.title)} </span>→</button>` : ""}
         </div>
       </div>`;
     bg.classList.add("open");
-    modal.scrollTop = 0;
+    if (!wasOpen) {
+      opener = document.activeElement;
+      behind().forEach(el => (el.inert = true));
+      modal.focus({ preventScroll: true });
+    } else if (!modal.contains(document.activeElement)) modal.focus({ preventScroll: true }); // the button clicked was replaced
+    if (!wasOpen || shownId !== id) bg.scrollTop = 0;
+    shownId = id;
     document.body.style.overflow = "hidden";
-    history.replaceState(null, "", "#" + id);
+    // the first open adds a history entry, so the phone's Back button closes the sheet instead of leaving the site;
+    // moving to another title inside the sheet just replaces it
+    if (!wasOpen && push) history.pushState({ modal: 1 }, "", "#" + id);
+    else history.replaceState(history.state, "", "#" + id);
   }
-  function closeModal() { bg.classList.remove("open"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+  function hideModal() {
+    const wasOpen = bg.classList.contains("open");
+    bg.classList.remove("open"); document.body.style.overflow = "";
+    behind().forEach(el => (el.inert = false));
+    if (wasOpen && opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+  function closeModal() {
+    if (!bg.classList.contains("open")) return;
+    if (history.state && history.state.modal) history.back(); // popstate hides it
+    else { hideModal(); history.replaceState(null, "", location.pathname); }
+  }
+  window.addEventListener("popstate", () => {
+    const id = location.hash.slice(1);
+    if (BY_ID[id]) openModal(id, false); else hideModal();
+  });
 
   /* ---------- events ---------- */
   document.addEventListener("click", e => {
@@ -291,18 +328,34 @@
     if (op) return openModal(op.dataset.open);
     if (e.target.closest("[data-close]") || e.target === bg) return closeModal();
     const c = e.target.closest(".card, .next-card");
-    if (c) return openModal(c.dataset.id);
+    if (c) { e.preventDefault(); return openModal(c.dataset.id); } // the title link is there for keyboards and screen readers
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  /* phones: the filters fold away behind one button so the sticky bar stays short */
+  const toolbar = document.querySelector(".toolbar"), filterBtn = document.getElementById("filterBtn");
+  filterBtn.onclick = () => {
+    const open = toolbar.classList.toggle("open");
+    filterBtn.setAttribute("aria-expanded", open);
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") return closeModal();
+    // keep Tab inside the open dialog
+    if (e.key === "Tab" && bg.classList.contains("open")) {
+      const f = [...modal.querySelectorAll("a[href], button:not([disabled]), input, [tabindex]:not([tabindex='-1'])")].filter(el => el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === modal)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
   document.querySelectorAll("#orderSeg button").forEach(b => b.onclick = () => { state.order = b.dataset.v; render(); });
   document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => { state.view = b.dataset.v; render(); });
   document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { state[b.dataset.f] = !state[b.dataset.f]; render(); });
-  document.getElementById("q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); render(); };
+  document.getElementById("q").oninput = e => { state.q = e.target.value.trim(); render(); };
   /* progress backup / restore + live sync between tabs */
   window.addEventListener("watched-change", () => {
     const openId = bg.classList.contains("open") && location.hash.slice(1);
     render();
-    if (openId && BY_ID[openId]) { const y = modal.scrollTop; openModal(openId); modal.scrollTop = y; }
+    if (openId && BY_ID[openId]) openModal(openId); // keeps the scroll position: same title
     fillBackup();
   });
   const box = document.getElementById("backupBox"), linkIn = document.getElementById("backupLink"), msg = document.getElementById("backupMsg");
@@ -333,5 +386,7 @@
   render();
   Posters.onLoad(() => refreshPosters());
   Posters.load();
-  if (location.hash.length > 1 && BY_ID[location.hash.slice(1)]) openModal(location.hash.slice(1));
+  // a shared link to a title: open it on top of the list, so Back closes it instead of leaving
+  const deep = location.hash.slice(1);
+  if (BY_ID[deep]) { history.replaceState(null, "", location.pathname); openModal(deep); }
 })();

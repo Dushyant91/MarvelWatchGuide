@@ -2,15 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
 <meta name="darkreader-lock">
 <title>Connections Map — Multiverse Watch Guide</title>
-<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
-<link rel="stylesheet" href="styles.css?v=37">
+<meta name="description" content="An interactive map of how every Marvel film and series connects, and what to watch before each one.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Connections Map — Multiverse Watch Guide">
+<meta property="og:description" content="An interactive map of how every Marvel film and series connects, and what to watch before each one.">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
+<link rel="stylesheet" href="styles.css?v=41">
 <style>
   html, body { height: 100%; overflow: hidden; }
   #stage { position: fixed; inset: 57px 0 0 0; }
@@ -22,11 +30,15 @@
   .hud h1 { margin: 0; font-size: 40px; line-height: .95; text-shadow: 0 2px 20px #000; }
   .hud p { margin: 0; color: var(--muted); font-size: 13px; text-shadow: 0 1px 8px #000; }
   .ctrl { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ctrl-row { display: contents; }
   .legend { background: var(--glass2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12px; display: grid; gap: 5px; backdrop-filter: blur(8px); }
   .legend div { display: flex; align-items: center; gap: 8px; color: var(--muted); }
   .legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .legend .ln { width: 22px; height: 3px; border-radius: 2px; }
   .find { background: var(--glass2); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--text); font: inherit; font-size: 13px; width: 100%; }
+  .find.miss { border-color: #e23636; }
+  .find-msg { font-size: 12px; color: #ff6b6b; margin-top: -4px; padding-left: 14px; }
+  .find-msg:empty { display: none; }
   .panel { position: absolute; top: 16px; right: 16px; bottom: 16px; width: 360px; background: var(--glass2); border: 1px solid var(--line); border-radius: 16px;
     backdrop-filter: blur(12px); overflow: auto; transform: translateX(400px); transition: transform .35s cubic-bezier(.2,.9,.3,1); }
   .panel.open { transform: none; }
@@ -51,19 +63,22 @@
   :root[data-theme="light"] .panel { background: rgba(255,255,255,.95); }
   .p-head { display: none; }
   @media (max-width: 760px) {
-    #stage { top: 53px; }
-    /* compact HUD: only the layout switch, filters and search */
+    #stage { top: 56px; }
+    /* compact HUD: one swipeable row with the layout switch and filters, then search */
     .hud { top: 8px; left: 8px; right: 8px; max-width: none; gap: 6px; }
     .hud h1, .hud > p, .legend { display: none; }
-    .ctrl { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
-    .ctrl::-webkit-scrollbar { display: none; }
+    .ctrl-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; padding: 0 8px; }
+    .ctrl-row::-webkit-scrollbar { display: none; }
+    .ctrl { flex: none; flex-wrap: nowrap; gap: 6px; }
     .ctrl .seg, .ctrl .chip-toggle { flex: none; }
-    .ctrl .seg button, .ctrl .chip-toggle { font-size: 12px; padding: 6px 10px; white-space: nowrap; }
-    .find { padding: 7px 12px; }
+    .ctrl .seg button { font-size: 12.5px; min-height: 38px; padding: 0 12px; white-space: nowrap; }
+    .ctrl .chip-toggle { font-size: 12.5px; min-height: 44px; padding: 0 12px; white-space: nowrap; }
+    .find { min-height: 44px; padding: 0 14px; }
+    .find-msg { font-size: 12.5px; }
     .zoom { left: auto; right: 8px; bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; }
-    .zoom button { width: 34px; height: 34px; }
+    .zoom button { width: 44px; height: 44px; }
     /* details panel becomes a bottom sheet: small peek, tap to expand */
-    .panel { background: var(--bg2); left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: 104px; overflow: hidden; border-radius: 16px;
+    .panel { background: var(--bg2); left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); top: auto; width: auto; max-height: 104px; overflow: hidden; border-radius: 16px;
       transform: translateY(130%); transition: transform .35s cubic-bezier(.2,.9,.3,1), max-height .35s ease; }
     .panel.open { transform: none; }
     .panel.full { max-height: 72%; overflow-y: auto; overscroll-behavior: contain; }
@@ -79,7 +94,10 @@
     .panel.full .p-head .less { display: inline; }
     .pbody { padding-top: 4px; }
     .pbody > .m-kicker, .pbody > h2 { display: none; }
-    .panel .m-close { top: 10px; right: 10px; width: 32px; height: 32px; }
+    .panel .m-close { top: 6px; right: 6px; width: 44px; height: 44px; }
+    .chain button { min-height: 44px; font-size: 14px; }
+    .chain button::before { font-size: 12px; }
+    .pbody .m-actions .btn { min-height: 44px; display: inline-grid; place-items: center; flex: 1 1 auto; }
   }
 </style>
 </head>
@@ -99,29 +117,31 @@
   <div class="hud">
     <h1 class="display">How it all connects</h1>
     <p>Every line is a story link — glowing pulses flow from a title to the ones that build on it. Hover to trace, click for the full "watch before" chain. Drag to pan, scroll to zoom.</p>
-    <div class="ctrl">
-      <div class="seg" id="layoutSeg">
-        <button data-v="web" class="on">Web</button>
-        <button data-v="timeline">Release timeline</button>
-        <button data-v="story">Story timeline</button>
+    <div class="ctrl-row">
+      <div class="ctrl">
+        <div class="seg" id="layoutSeg">
+          <button data-v="web" class="on">Web</button>
+          <button data-v="timeline">Release timeline</button>
+          <button data-v="story">Story timeline</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <button class="chip-toggle on" data-f="series">Series</button>
+        <button class="chip-toggle on" data-f="related">Multiverse films</button>
       </div>
     </div>
-    <div class="ctrl">
-      <button class="chip-toggle on" data-f="series">Series</button>
-      <button class="chip-toggle on" data-f="related">Multiverse films</button>
-      <button class="chip-toggle on" data-f="flow">Animated flow</button>
-    </div>
-    <input class="find" id="find" type="search" placeholder="Find a title…" list="titles">
+    <input class="find" id="find" type="search" placeholder="Find a title…" list="titles" aria-label="Find a title on the map">
     <datalist id="titles"></datalist>
+    <div class="find-msg" id="findMsg" role="status"></div>
     <div class="legend" id="legend"></div>
   </div>
   <div class="tip" id="tip"></div>
-  <div class="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit" title="Fit">⤢</button></div>
+  <div class="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="zfit" title="Fit" aria-label="Show the whole map">⤢</button></div>
   <aside class="panel" id="panel"></aside>
 </div>
 
-<script src="data.js?v=37"></script>
-<script src="shared.js?v=37"></script>
-<script src="web.js?v=37"></script>
+<script src="data.js?v=41"></script>
+<script src="shared.js?v=41"></script>
+<script src="web.js?v=41"></script>
 </body>
 </html>

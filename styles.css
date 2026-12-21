@@ -8,7 +8,7 @@
   --line: #262b3b;
   --text: #eef0f6;
   --muted: #9aa1b4;
-  --dim: #646b80;
+  --dim: #858ca0; /* 4.5:1 or better on every dark surface */
   --red: #e23636;
   --gold: #f5c518;
   --radius: 14px;
@@ -31,7 +31,7 @@
   --line: #dcdfe8;
   --text: #13151d;
   --muted: #555c70;
-  --dim: #8a90a2;
+  --dim: #646a7d; /* 4.5:1 or better on every light surface */
   --glass: rgba(244, 245, 249, .88);
   --glass2: rgba(255, 255, 255, .82);
   --text2: #2b2f3b;
@@ -260,7 +260,42 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 .watch-note a { color: var(--muted); }
 .watch-note { color: var(--dim); font-size: 12.5px; margin: 8px 0 0; }
 .m-body { padding: 28px 30px; }
+/* the close button stays pinned to the top of the sheet while it scrolls */
+.modal > .m-close { position: sticky; display: grid; place-items: center; margin: 14px 14px -50px auto; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .m-close { position: absolute; z-index: 5; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 18px; }
+/* "Mark as watched" and previous / next stay pinned to the bottom of the sheet */
+.m-bar { position: sticky; bottom: 0; z-index: 4; display: flex; gap: 8px; margin: 22px -30px -28px; padding: 12px 30px; background: var(--bg2);
+  border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; box-shadow: 0 -10px 24px -14px rgba(0,0,0,.5); }
+.m-bar .m-watch { flex: 1 1 auto; }
+.m-bar .m-nav { flex: 0 1 auto; min-width: 48px; max-width: 34%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* card titles are real links, so a keyboard or screen reader can open them; the link covers the whole card */
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.next-card { position: relative; }
+.card-link:focus-visible { outline: none; }
+.card:has(.card-link:focus-visible), .next-card:has(.card-link:focus-visible) { outline: 2px solid var(--red); outline-offset: 2px; }
+.filters { display: contents; }
+.filter-btn { display: none; }
+/* desktop: every filter and the search on one row (it wraps only on narrow laptops) */
+@media (min-width: 761px) {
+  .toolbar-inner { gap: 8px; flex-wrap: nowrap; }
+  /* on narrow laptops the chips scroll sideways rather than pushing the search to a second row */
+  .filters { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters > * { flex: none; }
+  .toolbar-inner .search { flex: 1 0 180px; min-width: 180px; max-width: 260px; margin-left: auto; }
+  /* six stat tiles: three by two on tablets, one row of six on wider screens, never an orphan */
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .stat b { white-space: nowrap; font-size: clamp(28px, 2.7vw, 38px); }
+}
+@media (min-width: 1000px) { .stats { grid-template-columns: repeat(6, 1fr); } }
+/* wide enough for everything: no fade on the chip row */
+@media (min-width: 1180px) { .filters { -webkit-mask-image: none; mask-image: none; } }
+/* logo-shaped images (no poster on Wikipedia yet) are shown whole on the title's colour, not cropped */
+.poster.wide img { object-fit: contain; padding: 6%; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--pc) 35%, #0b0c12), #0b0c12 75%); }
+.poster.wide .poster-art span, .poster.wide .poster-art small { visibility: hidden; }
+.r-none { color: var(--dim); font-size: 11.5px; font-weight: 600; }
 .m-body h2 { font-size: 46px; line-height: .95; margin: 6px 0 8px; padding-right: 30px; overflow-wrap: anywhere; }
 .m-body p.syn { margin-top: 18px; }
 .m-kicker { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
@@ -279,6 +314,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 .conn .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .conn i { color: var(--dim); font-style: normal; font-size: 12.5px; margin-left: auto; text-align: right; }
 .m-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.m-actions:has(+ .m-bar) { margin-top: 18px; }
 .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 16px; font-weight: 600; text-decoration: none; font-size: 14px; }
 .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
 .btn.ok { background: #2fbf71; border-color: #2fbf71; color: #08110c; }
@@ -314,29 +350,100 @@ footer .in { max-width: 1280px; margin: 0 auto; }
 .empty { color: var(--muted); padding: 60px 0; text-align: center; }
 
 @media (max-width: 760px) {
-  .nav { padding: 10px 16px; gap: 10px; } .brand-sub { display: none; }
-  .nav-links { gap: 2px; } .nav-links a { padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
+  /* section headings: the subtitle goes under a long title instead of being squeezed beside it */
+  .section-h { flex-wrap: wrap; row-gap: 4px; }
+  .section-h small { flex-basis: 100%; padding-left: 24px; }
+  /* nav: a fixed 56px bar, every link and the theme button at least 44px tall to tap */
+  .nav { height: 56px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); gap: 8px; } .brand-sub { display: none; }
+  .brand { min-height: 44px; }
+  .nav-links { gap: 2px; align-items: center; }
+  .nav-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 6px; font-size: 12.5px; white-space: nowrap; }
   .nl-long { display: none; }
-  .brand-mark { font-size: 20px; } .theme-btn { width: 34px; height: 34px; flex: none; margin-left: 2px; } .theme-btn svg { width: 24px; height: 24px; }
+  .brand-mark { font-size: 18px; } .theme-btn { width: 44px; height: 44px; flex: none; margin-left: 2px; } .theme-btn svg { width: 26px; height: 26px; }
   body { overflow-x: clip; }
   .hero, main, .toolbar-inner, .horizon-sec { padding-left: 16px; padding-right: 16px; }
+
+  /* hero: shorter, with the stats and "next up" as swipeable rows, so the list starts sooner */
+  .hero { padding-top: 28px; padding-bottom: 22px; }
+  .hero h1 { font-size: 46px; }
+  .hero p.lead { font-size: 15.5px; margin-bottom: 18px; }
+  .stats, .next-up { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; margin-left: -16px; margin-right: -16px;
+    padding: 0 16px 4px; gap: 8px; scrollbar-width: none; }
+  .stats::-webkit-scrollbar, .next-up::-webkit-scrollbar { display: none; }
+  .stat { flex: 0 0 auto; min-width: 112px; padding: 10px 12px; scroll-snap-align: start; scroll-margin-left: 16px; }
+  .stat b { font-size: 30px; }
+  .stat span { white-space: nowrap; }
+  .next-up { margin-top: 12px; scroll-snap-type: x mandatory; }
+  .next-card { flex: 0 0 86%; scroll-snap-align: start; scroll-margin-left: 16px; }
+  .next-card .k { font-size: 12px; }
+  .next-card .poster-art span { font-size: 11px; }
+  .progress { flex-wrap: wrap; gap: 0 10px; margin-top: 12px; }
+  #progText { flex: 1; }
+  .progress .bar { order: 5; flex-basis: 100%; }
+  .linkbtn { min-height: 44px; padding: 0 6px; }
+
+  /* toolbar: search + a Filters button; the filters open below when tapped */
+  .toolbar-inner { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .toolbar-inner .search { flex: 1; width: auto; min-width: 0; min-height: 44px; }
+  .filter-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-weight: 600; font-size: 14px; }
+  .filter-btn::after { content: "▾"; color: var(--muted); transition: transform .2s; }
+  .toolbar.open .filter-btn::after { transform: rotate(180deg); }
+  .filter-count:not(:empty) { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font-size: 12px; }
+  .filters { display: none; order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 8px; padding: 2px 0 4px; }
+  .toolbar.open .filters { display: flex; }
+  .seg button { min-height: 40px; padding: 0 14px; }
+  .chip-toggle { min-height: 44px; padding: 0 14px; }
+
+  /* tap targets */
+  .card .w-btn { width: 40px; height: 40px; font-size: 17px; }
+  .card .w-btn::before { content: ""; position: absolute; inset: -4px; }
+  .grid.list .card .w-btn { right: 10px; }
+  .hz-follow { min-height: 44px; padding: 12px 0 0; }
+  .stan-egg { display: inline-flex; align-items: center; min-height: 44px; margin-left: 0; }
+  .modal > .m-close { width: 44px; height: 44px; margin: 10px 10px -54px auto; top: 10px; }
+
+  /* nothing under 12px */
+  .tag { font-size: 12px; letter-spacing: .03em; }
+  .r-imdb b { font-size: 12px; }
+  .hz-type, .hz-tba, .rbox span, .fact span, .plat small { font-size: 12px; }
+  .grid.list .poster-art span { font-size: 11px; }
+
+  /* text fields at 16px, or iPhones zoom the page in when one is tapped */
+  input, select, textarea { font-size: 16px !important; }
+  footer { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   .horizon { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
   .horizon::-webkit-scrollbar { display: none; }
   .hz { flex: 0 0 78%; scroll-snap-align: start; scroll-margin-left: 16px; }
   .hz h3 { font-size: 26px; }
   .search { width: 100%; margin-left: 0; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  .modal-bg { padding: 10px; }
+  /* the details open as a sheet from the bottom of the screen */
+  .modal-bg { padding: 12px 0 0; }
+  .modal { margin: auto 0 0; border-radius: 18px 18px 0 0; border-bottom: 0; animation: sheet .3s cubic-bezier(.2,.9,.3,1); }
+  @keyframes sheet { from { transform: translateY(60px); opacity: 0; } }
   .m-body { padding: 20px 16px 24px; }
+  .m-bar { margin: 20px -16px -24px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius: 0; }
+  .m-bar .btn { min-height: 46px; }
+  .m-nt { display: none; }
+  .m-bar .m-nav { min-width: 52px; font-size: 18px; }
+  .m-actions .btn { min-height: 44px; display: inline-grid; place-items: center; }
+  .fact { padding: 8px 10px; }
   .m-head { gap: 14px; }
   .facts { grid-template-columns: repeat(2, 1fr); }
   .modal .poster.m-thumb { width: 92px; border-radius: 10px; }
   .m-body h2 { font-size: 32px; padding-right: 36px; }
   .m-close { top: 10px; right: 10px; }
   .m-actions .btn, .watch .btn, .watch .plat { flex: 1 1 auto; text-align: center; }
+  .watch .btn { min-height: 44px; display: inline-grid; place-items: center; }
   .conn button { flex-wrap: wrap; row-gap: 2px; }
   .conn i { flex-basis: 100%; margin-left: 19px; text-align: left; }
-  .toolbar { top: 53px; }
+  .toolbar { top: 56px; }
+}
+/* the narrowest phones: a little less room around the nav links */
+@media (max-width: 360px) {
+  .nav { gap: 4px; } .nav-links a { padding: 0 4px; font-size: 12px; } .brand-mark { font-size: 16px; padding: 2px 6px 0; }
+  .theme-btn { width: 40px; height: 40px; }
 }
 
 /* light-mode touch-ups */

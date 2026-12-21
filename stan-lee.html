@@ -2,16 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
 <meta name="darkreader-lock">
 <title>Stan Lee: The Man Behind Marvel — Multiverse Watch Guide</title>
-<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
-<link rel="stylesheet" href="styles.css?v=37">
-<link rel="stylesheet" href="stan-lee.css?v=37">
+<meta name="description" content="A tribute to Stan Lee: his life, the characters he co-created with Marvel's artists, and a hunt for every one of his screen cameos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stan Lee: The Man Behind Marvel — Multiverse Watch Guide">
+<meta property="og:description" content="A tribute to Stan Lee: his life, the characters he co-created with Marvel's artists, and a hunt for every one of his screen cameos.">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
+<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="stan-lee.css?v=41">
 </head>
 <body class="sl">
 <nav class="nav">
@@ -103,9 +111,9 @@
   </div>
 </footer>
 
-<script src="data.js?v=37"></script>
-<script src="shared.js?v=37"></script>
-<script src="stanlee-data.js?v=37"></script>
-<script src="stanlee.js?v=37"></script>
+<script src="data.js?v=41"></script>
+<script src="shared.js?v=41"></script>
+<script src="stanlee-data.js?v=41"></script>
+<script src="stanlee.js?v=41"></script>
 </body>
 </html>

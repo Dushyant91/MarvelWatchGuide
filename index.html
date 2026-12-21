@@ -2,15 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
 <meta name="darkreader-lock">
 <title>Multiverse Watch Guide — Marvel in watch order</title>
-<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
-<link rel="stylesheet" href="styles.css?v=37">
+<meta name="description" content="Every Marvel film and series in the order to watch it: story or release order, posters, ratings, connections and watched-progress tracking.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multiverse Watch Guide — Marvel in watch order">
+<meta property="og:description" content="Every Marvel film and series in the order to watch it: story or release order, posters, ratings, connections and watched-progress tracking.">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
+<link rel="stylesheet" href="styles.css?v=41">
 </head>
 <body>
 <nav class="nav">
@@ -41,19 +49,22 @@
 
 <div class="toolbar">
   <div class="toolbar-inner">
-    <div class="seg" id="orderSeg">
-      <button data-v="story" class="on">Story order</button>
-      <button data-v="release">Release order</button>
+    <div class="filters" id="filters">
+      <div class="seg" id="orderSeg">
+        <button data-v="story" class="on">Story order</button>
+        <button data-v="release">Release order</button>
+      </div>
+      <button class="chip-toggle on" data-f="film">Films</button>
+      <button class="chip-toggle on" data-f="series">Series &amp; specials</button>
+      <button class="chip-toggle" data-f="related">Multiverse / X-Men / Sony</button>
+      <button class="chip-toggle" data-f="essential">★ Essential only</button>
+      <div class="seg" id="viewSeg">
+        <button data-v="grid" class="on">Grid</button>
+        <button data-v="list">List</button>
+      </div>
     </div>
-    <button class="chip-toggle on" data-f="film">Films</button>
-    <button class="chip-toggle on" data-f="series">Series &amp; specials</button>
-    <button class="chip-toggle" data-f="related">Multiverse / X-Men / Sony</button>
-    <button class="chip-toggle" data-f="essential">★ Essential only</button>
-    <div class="seg" id="viewSeg">
-      <button data-v="grid" class="on">Grid</button>
-      <button data-v="list">List</button>
-    </div>
-    <input class="search" id="q" type="search" placeholder="Search title, hero, director…">
+    <input class="search" id="q" type="search" placeholder="Search title, hero, director…" aria-label="Search titles">
+    <button class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters<span class="filter-count" id="filterCount"></span></button>
   </div>
 </div>
 
@@ -75,8 +86,8 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=37"></script>
-<script src="shared.js?v=37"></script>
-<script src="app.js?v=37"></script>
+<script src="data.js?v=41"></script>
+<script src="shared.js?v=41"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>
