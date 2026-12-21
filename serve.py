@@ -15,5 +15,6 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     handler = functools.partial(NoCacheHandler, directory=here)
-    print("Serving on http://localhost:8642")
-    http.server.ThreadingHTTPServer(("", 8642), handler).serve_forever()
+    port = int(os.environ.get("PORT", 8642))  # set PORT to run a second copy alongside
+    print(f"Serving on http://localhost:{port}", flush=True)
+    http.server.ThreadingHTTPServer(("", port), handler).serve_forever()

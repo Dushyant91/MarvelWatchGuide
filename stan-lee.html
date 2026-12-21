@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
+<meta name="darkreader-lock">
+<title>Stan Lee Corner — Multiverse Watch Guide</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");</script>
+<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="stan-lee.css?v=37">
+</head>
+<body class="sl">
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
+  <div class="nav-links">
+    <a href="index.html">Watch List</a>
+    <a href="connections.html"><span class="nl-long">Connections </span>Map</a>
+    <a href="stan-lee.html" class="active">Stan Lee</a>
+    <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+  </div>
+</nav>
+
+<header class="sl-hero">
+  <div class="sl-hero-in">
+    <div class="sl-hero-text">
+      <div class="caption-box">A tribute · 1922 – 2018</div>
+      <h1 class="display">Stan Lee<br><em>Corner</em></h1>
+      <p class="lead">The writer, editor and showman who helped build the Marvel Universe, and the friendly face who turned up in nearly every Marvel film. This is his story, the people who made it with him, and every cameo to hunt down.</p>
+      <div class="sl-cta">
+        <button class="btn primary sl-excelsior" id="excelsior">Excelsior!</button>
+        <a class="btn" href="#cameos">Start the cameo hunt</a>
+      </div>
+    </div>
+    <figure class="sl-portrait">
+      <div class="panel-frame" id="portrait"><div class="portrait-art display">STAN<br>LEE</div></div>
+      <div class="bubble">'Nuff said!</div>
+      <figcaption id="portraitCap">Photo loaded from Stan Lee's Wikipedia page.</figcaption>
+    </figure>
+  </div>
+  <div class="sl-stats" id="slStats"></div>
+</header>
+
+<main class="sl-main">
+  <section id="story">
+    <div class="section-h"><span class="sw"></span><h2 class="display">His story</h2><small>From Timely Comics to the MCU</small></div>
+    <ol class="tl" id="timeline"></ol>
+  </section>
+
+  <section id="creations">
+    <div class="section-h" style="--sc:var(--gold)"><span class="sw"></span><h2 class="display">The characters</h2><small>Co-created by Stan Lee and the artists named on each card</small></div>
+    <div class="cr-grid" id="crGrid"></div>
+  </section>
+
+  <section id="together">
+    <div class="section-h" style="--sc:#2d9cdb"><span class="sw"></span><h2 class="display">Built together</h2><small>The artists behind the Marvel Method</small></div>
+    <p class="sl-note">Stan Lee usually worked in what became known as the <b>Marvel Method</b>: he gave an artist a plot, sometimes just a few lines, and the artist drew the whole story, often planning the pacing and new characters too. Lee then wrote the captions and dialogue. That is why the credit for many characters is shared, and why it has been argued about for decades. Every one of these artists deserves a place in this tribute.</p>
+    <div class="ar-grid" id="arGrid"></div>
+  </section>
+
+  <section id="cameos">
+    <div class="section-h" style="--sc:#2fbf71"><span class="sw"></span><h2 class="display">The cameo hunt</h2><small>Tick each one off as you spot him</small></div>
+    <div class="cm-head">
+      <div class="cm-progress"><b id="cmCount">0</b><span id="cmText">spotted</span><div class="bar"><i id="cmBar"></i></div></div>
+      <div class="seg" id="cmSeg">
+        <button data-v="all" class="on">All</button>
+        <button data-v="mcu">MCU</button>
+        <button data-v="related">Other Marvel films</button>
+      </div>
+      <button class="linkbtn" id="cmReset">Reset</button>
+    </div>
+    <div class="cm-grid" id="cmGrid"></div>
+  </section>
+
+  <section id="soapbox">
+    <div class="soapbox">
+      <div class="sb-label display">Stan's Soapbox</div>
+      <blockquote id="sbQuote"></blockquote>
+      <div class="sb-src" id="sbSrc"></div>
+      <div class="sb-dots" id="sbDots"></div>
+    </div>
+  </section>
+
+  <section id="tribute">
+    <div class="section-h"><span class="sw"></span><h2 class="display">Thank you, Stan</h2><small>Leave a note</small></div>
+    <form class="tw-form" id="twForm">
+      <textarea id="twText" maxlength="240" rows="3" placeholder="What did Stan Lee's stories mean to you?" required></textarea>
+      <div class="tw-row">
+        <input id="twName" maxlength="40" placeholder="Your name (optional)">
+        <select id="twFav"><option value="">Favourite creation…</option></select>
+        <button class="btn primary" type="submit">Post note</button>
+      </div>
+      <p class="tw-hint">Notes are saved only in this browser. They are not sent anywhere.</p>
+    </form>
+    <div class="tw-wall" id="twWall"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    Unofficial fan-made tribute. Photos and comic images are page thumbnails loaded from Wikipedia. Cameo hunt progress and notes are saved in this browser.
+  </div>
+</footer>
+
+<script src="data.js?v=37"></script>
+<script src="shared.js?v=37"></script>
+<script src="stanlee-data.js?v=37"></script>
+<script src="stanlee.js?v=37"></script>
+</body>
+</html>

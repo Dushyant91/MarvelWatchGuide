@@ -285,6 +285,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 
 footer { border-top: 1px solid var(--line); padding: 28px; color: var(--dim); font-size: 13px; }
 footer .in { max-width: 1280px; margin: 0 auto; }
+.stan-egg { margin-left: 6px; color: var(--muted); text-decoration: none; font-style: italic; }
+.stan-egg:hover { color: var(--red); text-decoration: underline; }
 .backup { margin-top: 12px; max-width: 640px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: var(--text2); }
 .backup p { margin: 0 0 10px; }
 .backup-row { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -314,6 +316,7 @@ footer .in { max-width: 1280px; margin: 0 auto; }
 @media (max-width: 760px) {
   .nav { padding: 10px 16px; gap: 10px; } .brand-sub { display: none; }
   .nav-links { gap: 2px; } .nav-links a { padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
+  .nl-long { display: none; }
   .brand-mark { font-size: 20px; } .theme-btn { width: 34px; height: 34px; flex: none; margin-left: 2px; } .theme-btn svg { width: 24px; height: 24px; }
   body { overflow-x: clip; }
   .hero, main, .toolbar-inner, .horizon-sec { padding-left: 16px; padding-right: 16px; }
