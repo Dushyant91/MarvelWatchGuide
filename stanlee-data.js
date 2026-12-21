@@ -1,5 +1,5 @@
 /* ============================================================
-   Stan Lee Corner — data
+   Stan Lee: The Man Behind Marvel — data
    CAMEOS:    title id (from data.js) -> what Stan Lee does on screen
    CREATIONS: characters he co-created, with the artists who shared the work
    ARTISTS:   the co-creators behind the "Marvel Method"

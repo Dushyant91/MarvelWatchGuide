@@ -15,7 +15,7 @@ An unofficial fan-made website listing every Marvel Cinematic Universe film and 
   - Animated graph of how every title depends on the others
   - Web, release-timeline and story-timeline layouts
   - Click a title for its full "watch these first" chain
-- **Stan Lee Corner** (`stan-lee.html`)
+- **Stan Lee: The Man Behind Marvel** (`stan-lee.html`)
   - A tribute: his life timeline, the characters he co-created and the artists who made them with him
   - Cameo hunt: every Stan Lee screen cameo, with "spotted" progress saved in the browser
   - Stan's Soapbox quotes and a thank-you note wall (notes stay in the browser)
@@ -39,8 +39,8 @@ Then open http://localhost:8642. (Opening `index.html` directly also works; post
 | `app.js` | Watch List page |
 | `web.js` | Connections Map |
 | `stanlee-data.js` | Stan Lee timeline, characters, co-creators, quotes and cameos |
-| `stanlee.js` | Stan Lee Corner page |
-| `stan-lee.css` | Stan Lee Corner styles |
+| `stanlee.js` | Stan Lee page |
+| `stan-lee.css` | Stan Lee page styles |
 | `styles.css` | Styles shared by every page |
 | `serve.py` | Local server with caching disabled |
 

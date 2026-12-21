@@ -1,4 +1,4 @@
-/* ============ Stan Lee Corner — a 1960s comic-book look ============ */
+/* ============ Stan Lee: The Man Behind Marvel — a 1960s comic-book look ============ */
 .sl { --ink: #0b0c10; --paper: #fff8e6; --yellow: #ffd23f; --halftone: rgba(226, 54, 54, .16); }
 :root[data-theme="light"] .sl { --halftone: rgba(226, 54, 54, .12); }
 
@@ -11,8 +11,8 @@
   background: radial-gradient(800px 380px at 85% 10%, rgba(245, 197, 24, .18), transparent 60%), radial-gradient(700px 360px at 10% 100%, rgba(226, 54, 54, .22), transparent 60%); }
 .sl-hero-in { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
 .sl-hero h1 { font-size: clamp(60px, 9vw, 128px); line-height: .86; margin: 14px 0 16px; }
-.sl-hero h1 em { font-style: normal; color: var(--red); -webkit-text-stroke: 0; text-shadow: 4px 4px 0 var(--ink); }
-:root[data-theme="light"] .sl-hero h1 em { text-shadow: 4px 4px 0 var(--yellow); }
+.sl-hero h1 em { display: block; margin-top: .12em; font-size: .46em; line-height: 1; font-style: normal; color: var(--red); text-shadow: 3px 3px 0 var(--ink); }
+:root[data-theme="light"] .sl-hero h1 em { text-shadow: 3px 3px 0 var(--yellow); }
 .sl-hero .lead { max-width: 600px; color: var(--muted); font-size: 17px; margin: 0 0 24px; }
 .caption-box { display: inline-block; background: var(--yellow); color: var(--ink); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: 12px;
   padding: 6px 12px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }

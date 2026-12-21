@@ -1,4 +1,4 @@
-/* Stan Lee Corner: timeline, characters, co-creators, cameo hunt, quotes, tribute notes */
+/* Stan Lee: The Man Behind Marvel: timeline, characters, co-creators, cameo hunt, quotes, tribute notes */
 (function () {
   const $ = id => document.getElementById(id);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
