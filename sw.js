@@ -2,7 +2,7 @@
    The site's own files are fetched fresh whenever there is a connection (so updates show at once)
    and kept in a cache, which is used only when the network fails.
    From other sites, three things are kept so pages look right offline too (in a separate, size-limited cache):
-   - poster and photo thumbnails from upload.wikimedia.org (once seen, they stay; they never change)
+   - poster and photo thumbnails from upload.wikimedia.org and thumb.wikimedia.org (once seen, they stay; they never change)
    - the Wikipedia lookups that say which thumbnail belongs to which title (fresh when online)
    - the Google fonts (they never change) */
 const CACHE = "mwg-v2";
@@ -80,7 +80,7 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
-  if (url.hostname === "upload.wikimedia.org" || url.hostname === "fonts.gstatic.com" || url.hostname === "fonts.googleapis.com") {
+  if (url.hostname === "upload.wikimedia.org" || url.hostname === "thumb.wikimedia.org" || url.hostname === "fonts.gstatic.com" || url.hostname === "fonts.googleapis.com") {
     e.respondWith(cacheFirst(req));
     return;
   }
