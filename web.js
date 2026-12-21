@@ -18,6 +18,7 @@
   TITLES.forEach(t => (t.deps || []).forEach(([d, note]) => { if (N[d]) edges.push({ s: N[d], d: N[t.id], note, off: Math.random() }); }));
   // related "watch before" links
   TITLES.filter(t => t.before).forEach(t => { if (!t.deps.some(([d]) => d === t.before) && !BY_ID[t.before].deps.some(([d]) => d === t.id)) edges.push({ s: N[t.id], d: N[t.before], note: "Watch before", off: Math.random(), soft: true }); });
+  edges.forEach(e => { e.s.deg = (e.s.deg || 0) + 1; e.d.deg = (e.d.deg || 0) + 1; }); // link count, used to pull loners in on phones
 
   const visible = n => (n.t.group === "related" ? opts.related : true) && (n.t.type === "film" || opts.series);
 
@@ -69,7 +70,9 @@
   function step() {
     const vis = nodes.filter(visible);
     const fixed = opts.layout !== "web";
-    const rep = fixed ? 260 : 3400;
+    const tall = H > W * 1.15;
+    // phones get a tighter web: less push between titles, shorter links
+    const rep = fixed ? 260 : tall ? 1900 : 3400;
     for (let i = 0; i < vis.length; i++) {
       const a = vis[i];
       for (let j = i + 1; j < vis.length; j++) {
@@ -86,17 +89,29 @@
       edges.forEach(e => {
         if (!visible(e.s) || !visible(e.d)) return;
         const dx = e.d.x - e.s.x, dy = e.d.y - e.s.y, d = Math.hypot(dx, dy) || 1;
-        const L = e.soft ? 170 : 140, f = (d - L) * (e.soft ? 0.004 : 0.008);
+        const L = tall ? (e.soft ? 120 : 100) : (e.soft ? 170 : 140), f = (d - L) * (e.soft ? 0.004 : 0.008);
         e.s.vx += dx / d * f; e.s.vy += dy / d * f; e.d.vx -= dx / d * f; e.d.vy -= dy / d * f;
       });
       // gentle pull: older titles drift left and newer right, like a timeline web.
       // On tall portrait screens (phones) the time axis runs top → bottom instead, so the web fills the screen.
-      const tall = H > W * 1.15;
-      vis.forEach(n => {
-        const tpos = (dnum(n.t.release) - 2016) * 55;
-        if (tall) { n.vy += (tpos * 0.85 - n.y) * 0.0016; n.vx += -n.x * 0.0026; }
-        else { n.vx += (tpos - n.x) * 0.0016; n.vy += -n.y * 0.0022; }
-      });
+      if (tall) {
+        // phones: place titles top → bottom by release ORDER (even spacing, no long empty tail for
+        // the sparse late-90s/2000s years) and keep the web inside a phone-shaped area
+        const order = [...vis].sort((a, b) => dnum(a.t.release) - dnum(b.t.release));
+        const span = Math.max(520, order.length * 11), half = span * 0.33;
+        order.forEach((n, i) => {
+          const tpos = (i / Math.max(1, order.length - 1) - 0.5) * span;
+          const lonely = !n.deg;
+          n.vy += (tpos - n.y) * (lonely ? 0.006 : 0.0024);
+          n.vx += -n.x * (lonely ? 0.006 : 0.0032);
+          if (Math.abs(n.x) > half) n.vx -= (n.x - Math.sign(n.x) * half) * 0.03;
+        });
+      } else {
+        vis.forEach(n => {
+          const tpos = (dnum(n.t.release) - 2016) * 55;
+          n.vx += (tpos - n.x) * 0.0016; n.vy += -n.y * 0.0022;
+        });
+      }
     } else {
       vis.forEach(n => { n.vx += (n.gx - n.x) * 0.07; n.vy += (n.gy - n.y) * 0.07; });
     }
