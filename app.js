@@ -74,6 +74,8 @@
     if (st.key === "now") tags.push(`<span class="tag now">${releaseText(t)}</span>`);
     if (t.essential) tags.push(`<span class="tag ess">★ Key</span>`);
     const prep = t.before ? `<div class="prep">Watch before <b>${esc(BY_ID[t.before].title)}</b></div>` : "";
+    const why = state.q ? matchWhy(t, state.q) : null;
+    const whyHTML = why ? `<div class="why">In the cast: <b>${esc(why)}</b></div>` : "";
     const wl = (w ? "Watched: " : "Mark as watched: ") + t.title;
     return `<article class="card ${w ? "watched" : ""}" style="--pc:${ph.color};animation-delay:${Math.min(n, 20) * 25}ms" data-id="${t.id}">
       <span class="num" aria-hidden="true">${n}</span>
@@ -83,7 +85,7 @@
         <h3 class="card-title"><a class="card-link" href="#${t.id}">${esc(t.title)}</a></h3>
         <div class="meta"><span>${year(t.release)}</span><span>${fmtRuntime(t.runtime, t)}</span>${t.eps ? `<span>${t.eps} eps</span>` : ""}${t.setting && t.setting !== "Unknown" ? `<span class="setin" title="When the story takes place">${/^(\d|Dec )/.test(t.setting) ? "Set in " : ""}${esc(t.setting)}</span>` : ""}</div>
         ${ratingsHTML(t)}
-        <div class="tags">${tags.join("")}</div>${prep}
+        <div class="tags">${tags.join("")}</div>${prep}${whyHTML}
       </div>
     </article>`;
   }

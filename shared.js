@@ -39,6 +39,12 @@
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   };
   window.year = iso => iso.slice(0, 4);
+  /* offline support (sw.js); only over https or on this computer, where browsers allow it */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  /* "as of" date for ratings and box office, from DATA_AS_OF in data.js */
+  if (window.DATA_AS_OF) document.addEventListener("DOMContentLoaded", () =>
+    document.querySelectorAll("[data-asof]").forEach(el => (el.textContent = fmtDate(DATA_AS_OF))));
   window.typeLabel = t => (t.type === "film" ? "Film" : t.type === "series" ? "Series" : "Special");
   window.phaseOf = t => PHASES[t.phase];
   /* ---------- search ----------
@@ -74,6 +80,37 @@
     if (nq.split(" ").every(w => h.txt.includes(" " + w))) return true;
     const tight = nq.replace(/ /g, "");
     return tight.length >= 5 && h.tight.includes(tight);
+  };
+  /* why a title matched a search, when it was only through its cast ("Wanda" finds The Winter Soldier):
+     returns the matching names as written in the cast list, e.g. "Doctor Octopus", or null */
+  const BASE = new Map();
+  window.matchWhy = function (t, q) {
+    const cast = (window.CAST || {})[t.id];
+    const nq = normQuery(q);
+    if (!cast || !nq) return null;
+    let base = BASE.get(t.id);
+    if (base == null) {
+      const ph = PHASES[t.phase];
+      base = " " + norm([t.title, t.director, (t.intro || []).join(" "), t.universe, t.setting, t.release.slice(0, 4),
+        t.group === "mcu" ? `phase${t.phase} ${ph.saga} mcu` : "multiverse legacy", typeLabel(t), t.synopsis].join(" "));
+      BASE.set(t.id, base);
+    }
+    const words = nq.split(" ");
+    if (words.every(w => base.includes(" " + w))) return null; // the title's own details already explain it
+    // cast as normalized words, each remembering which original token it came from ("T'Challa" -> "t", "challa")
+    const tokens = cast.split(" "), cw = [];
+    tokens.forEach((tok, i) => norm(tok).split(" ").forEach(w => w && cw.push({ w, i })));
+    const hit = new Set();
+    // first look for the whole query as a run of names ("doctor octopus", "t challa")
+    for (let p = 0; p + words.length <= cw.length; p++)
+      if (words.every((w, j) => cw[p + j].w.startsWith(w))) for (let j = 0; j < words.length; j++) hit.add(cw[p + j].i);
+    // otherwise, each meaningful word on its own
+    if (!hit.size) words.filter(w => w.length >= 3).forEach(w => cw.forEach(c => { if (c.w.startsWith(w)) hit.add(c.i); }));
+    if (!hit.size) return null;
+    // neighbouring hits read as one name ("Doctor Octopus"); separate names are joined with commas
+    const idx = [...hit].sort((x, y) => x - y), names = [];
+    idx.forEach((i, k) => { if (k && idx[k - 1] === i - 1) names[names.length - 1] += " " + tokens[i]; else names.push(tokens[i]); });
+    return [...new Set(names)].slice(0, 3).join(", ");
   };
   window.esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -119,15 +156,17 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) resync(); });
   window.addEventListener("pageshow", resync);
 
-  // compact backup code: one bit per title, base64url
+  // compact backup code: one bit per title, base64url, in the frozen BACKUP_ORDER (data.js) so adding
+  // or moving titles in TITLES never changes what an old backup link restores
+  const ORDER = (window.BACKUP_ORDER || []).concat(TITLES.map(t => t.id).filter(id => !(window.BACKUP_ORDER || []).includes(id)));
   const toCode = set => {
-    const bytes = new Uint8Array(Math.ceil(TITLES.length / 8));
-    TITLES.forEach((t, i) => { if (set.has(t.id)) bytes[i >> 3] |= 1 << (i & 7); });
+    const bytes = new Uint8Array(Math.ceil(ORDER.length / 8));
+    ORDER.forEach((id, i) => { if (set.has(id)) bytes[i >> 3] |= 1 << (i & 7); });
     return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   };
   const fromCode = code => {
     const b = atob(code.replace(/-/g, "+").replace(/_/g, "/")), out = [];
-    TITLES.forEach((t, i) => { if ((b.charCodeAt(i >> 3) || 0) & (1 << (i & 7))) out.push(t.id); });
+    ORDER.forEach((id, i) => { if (BY_ID[id] && (b.charCodeAt(i >> 3) || 0) & (1 << (i & 7))) out.push(id); });
     return out;
   };
 

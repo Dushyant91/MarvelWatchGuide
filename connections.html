@@ -11,6 +11,14 @@
 <title>Connections Map — Multiverse Watch Guide</title>
 <meta name="description" content="An interactive map of how every Marvel film and series connects, and what to watch before each one.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Multiverse Watch Guide">
+<meta property="og:url" content="https://dushyant91.github.io/MarvelWatchGuide/connections.html">
+<meta property="og:image" content="https://dushyant91.github.io/MarvelWatchGuide/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Multiverse Watch Guide: every Marvel story, in the order to watch it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dushyant91.github.io/MarvelWatchGuide/connections.html">
 <meta property="og:title" content="Connections Map — Multiverse Watch Guide">
 <meta property="og:description" content="An interactive map of how every Marvel film and series connects, and what to watch before each one.">
 <meta name="theme-color" content="#07080c">
@@ -18,7 +26,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="styles.css?v=42">
 <style>
   html, body { height: 100%; overflow: hidden; }
   #stage { position: fixed; inset: 57px 0 0 0; }
@@ -113,7 +121,9 @@
 </nav>
 
 <div id="stage">
-  <canvas id="cv"></canvas>
+  <canvas id="cv" role="img" aria-label="Map of how every Marvel title builds on the others. To use it without the picture, type in Find a title, or use the list of all titles that follows."></canvas>
+  <!-- the same map as a list, for screen readers and keyboards; it shows itself when a button in it has focus -->
+  <nav class="title-list" aria-label="All titles on the map"><h2>All titles</h2><ul id="titleList"></ul></nav>
   <div class="hud">
     <h1 class="display">How it all connects</h1>
     <p>Every line is a story link — glowing pulses flow from a title to the ones that build on it. Hover to trace, click for the full "watch before" chain. Drag to pan, scroll to zoom.</p>
@@ -137,11 +147,11 @@
   </div>
   <div class="tip" id="tip"></div>
   <div class="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="zfit" title="Fit" aria-label="Show the whole map">⤢</button></div>
-  <aside class="panel" id="panel"></aside>
+  <aside class="panel" id="panel" aria-label="Title details"></aside>
 </div>
 
-<script src="data.js?v=41"></script>
-<script src="shared.js?v=41"></script>
-<script src="web.js?v=41"></script>
+<script src="data.js?v=42"></script>
+<script src="shared.js?v=42"></script>
+<script src="web.js?v=42"></script>
 </body>
 </html>

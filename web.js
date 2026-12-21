@@ -436,7 +436,7 @@
       </div>
       <div class="pbody">
         <div class="m-kicker" style="color:${ph.color}">${typeLabel(t)} · ${t.group === "related" ? esc(t.universe) : ph.name}</div>
-        <h2 class="display">${esc(t.title)}</h2>
+        <h2 class="display" tabindex="-1" data-ptitle>${esc(t.title)}</h2>
         <div class="facts">
           <div class="fact"><span>Released</span><b>${fmtDate(t.release)}</b></div>
           <div class="fact"><span>Runtime</span><b>${fmtRuntime(t.runtime, t)}</b></div>
@@ -457,9 +457,21 @@
     // the first open adds a history entry, so the phone's Back button closes the panel instead of leaving the map
     if (!panel.classList.contains("open") && push) history.pushState({ panel: 1 }, "", "#" + t.id);
     else history.replaceState(history.state, "", "#" + t.id);
+    const wasOpen = panel.classList.contains("open");
     panel.classList.add("open");
+    // keyboard and screen-reader users land on the details they asked for, and go back where they were on close
+    const from = document.activeElement;
+    if (!panel.contains(from)) panelOpener = from;
+    if (!wasOpen || panel.contains(from) || (from && from.closest(".title-list")))
+      panel.querySelector("[data-ptitle]").focus({ preventScroll: true });
   }
-  function hidePanel() { selected = null; follow = null; focusSets(hover); panel.classList.remove("open", "full"); }
+  let panelOpener = null;
+  function hidePanel() {
+    const hadFocus = panel.contains(document.activeElement);
+    selected = null; follow = null; focusSets(hover); panel.classList.remove("open", "full");
+    if (hadFocus && panelOpener && document.contains(panelOpener) && panelOpener !== document.body) panelOpener.focus({ preventScroll: true });
+    panelOpener = null;
+  }
   function closePanel() {
     if (!panel.classList.contains("open")) return;
     if (history.state && history.state.panel) history.back(); // popstate hides it
@@ -571,6 +583,16 @@
     if (selected && !visible(selected)) closePanel(); else if (selected) openPanel(selected);
     heat = 1; targets(); setTimeout(fit, 400);
   }));
+  /* text version of the map: every title in story order, each opening its "watch first" chain */
+  const listEl = document.getElementById("titleList");
+  listEl.innerHTML = [...TITLES].sort((a, b) => (a.group === "mcu" ? a.chrono : BY_ID[a.before].chrono - 0.5) - (b.group === "mcu" ? b.chrono : BY_ID[b.before].chrono - 0.5))
+    .map(t => `<li><button data-node="${t.id}">${esc(t.title)} (${year(t.release)}): builds on ${t.deps.length}, leads into ${t.leadsTo.length}</button></li>`).join("");
+  listEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-node]"); if (!b) return;
+    const n = N[b.dataset.node];
+    if (!visible(n)) { findEl.value = n.t.title; return runFind(); }
+    openPanel(n); centerOn(n);
+  });
   const dl = document.getElementById("titles");
   dl.innerHTML = TITLES.map(t => `<option value="${esc(t.title)}">`).join("");
   /* find: exact title, then title starting with / containing the words, then anything about it (hero, director, year, phase) */

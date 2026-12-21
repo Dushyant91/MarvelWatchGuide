@@ -213,6 +213,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 .rbox.none b { color: var(--dim); }
 .prep { font-size: 12px; color: var(--dim); margin-top: 8px; }
 .prep b { color: var(--muted); font-weight: 600; }
+.why { font-size: 12px; color: var(--dim); margin-top: 6px; }
+.why b { color: var(--text2, var(--muted)); font-weight: 600; }
 
 /* list view */
 .grid.list { grid-template-columns: 1fr; gap: 10px; }
@@ -276,6 +278,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 60px; }
 .card:has(.card-link:focus-visible), .next-card:has(.card-link:focus-visible) { outline: 2px solid var(--red); outline-offset: 2px; }
 .filters { display: contents; }
 .filter-btn { display: none; }
+/* map: the list of all titles is for screen readers, and appears for keyboard users once they Tab into it */
+.title-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.title-list:focus-within { width: auto; height: auto; clip-path: none; white-space: normal; left: 16px; right: 16px; bottom: 16px; max-width: 420px; max-height: 45vh;
+  overflow: auto; z-index: 20; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.title-list h2 { font-size: 13px; margin: 0 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.title-list ul { list-style: none; margin: 0; padding: 0; }
+.title-list button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 6px 4px; border-radius: 6px; }
+.title-list button:focus-visible { outline: 2px solid var(--red); }
+.panel [data-ptitle]:focus { outline: none; }
 /* desktop: every filter and the search on one row (it wraps only on narrow laptops) */
 @media (min-width: 761px) {
   .toolbar-inner { gap: 8px; flex-wrap: nowrap; }

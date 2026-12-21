@@ -8,6 +8,9 @@
    runtime:  minutes (series = approx. total)
    Facts are as of late 2026; upcoming details may change.
    ============================================================ */
+/* the day ratings, box office and release status were last checked; shown in every page's footer */
+window.DATA_AS_OF = "2026-12-21";
+
 window.PHASES = {
   1: { name: "Phase One", saga: "Infinity Saga", color: "#e23636" },
   2: { name: "Phase Two", saga: "Infinity Saga", color: "#f28c28" },
@@ -268,7 +271,7 @@ window.TITLES = [
   deps:[["wandavision","The white Vision's return"],["agatha","Billy and Tommy's story continues"],["age-of-ultron","Vision and Ultron's origins"]] },
 { id:"doomsday", title:"Avengers: Doomsday", type:"film", group:"mcu", phase:6, release:"2026-12-18", runtime:165, director:"Anthony & Joe Russo", setting:"2028", chrono:58, box:"$975M (opening)", credits:null, essential:true, wiki:"Avengers:_Doomsday",
   stones:[], intro:["Doctor Doom (Robert Downey Jr.)","Fox X-Men legacy cast","Avengers, Thunderbolts*, Wakandans & Fantastic Four together"],
-  imdb:null, rt:44, synopsis:"A threat bigger than any the heroes have faced arrives in the form of Victor von Doom, played by Robert Downey Jr. The Avengers, the New Avengers, Wakanda, the Fantastic Four and the X-Men are pulled together across universes. It is the first of two Avengers films that close the Multiverse Saga. Watch Thunderbolts* and The Fantastic Four: First Steps first.",
+  imdb:7.1, rt:44, synopsis:"A threat bigger than any the heroes have faced arrives in the form of Victor von Doom, played by Robert Downey Jr. The Avengers, the New Avengers, Wakanda, the Fantastic Four and the X-Men are pulled together across universes. It is the first of two Avengers films that close the Multiverse Saga. Watch Thunderbolts* and The Fantastic Four: First Steps first.",
   deps:[["thunderbolts","The New Avengers*"],["fantastic-four-first-steps","The Fantastic Four & Doom tease"],["deadpool-wolverine","Fox universe crossover"],["brave-new-world","Sam's Avengers"],["wakanda-forever","Wakanda & Namor"],["x-men-2000","Original X-Men cast returns"],["loki","The multiverse structure"],["visionquest","Its finale leads into Doomsday"],["brand-new-day","Spider-Man's next step"],["shang-chi","Shang-Chi joins the fight"],["quantumania","Scott & Cassie Lang"],["thor-love-thunder","Thor's latest chapter"]] },
 { id:"secret-wars", title:"Avengers: Secret Wars", type:"film", group:"mcu", phase:6, release:"2027-12-17", runtime:null, director:"Anthony & Joe Russo", setting:"The Multiverse", chrono:59, box:null, credits:null, essential:true, wiki:"Avengers:_Secret_Wars",
   stones:[], intro:["Battleworld (expected)"],
@@ -422,4 +425,25 @@ window.HORIZON = [
     blurb:"Simu Liu's sequel, continuing the story of the Ten Rings." },
   { title:"Armor Wars", type:"Film", status:"Quiet since becoming a film", stage:0, follows:"secret-invasion",
     blurb:"Don Cheadle's War Machine goes after Tony Stark's technology in the wrong hands." }
+];
+
+/* ---------- backup order ----------
+   Backup links store one bit per title in THIS order. Never reorder or remove ids here;
+   add new titles to the END, or old backup links would restore the wrong titles.
+   (scripts/check-data.js enforces this.) */
+window.BACKUP_ORDER = [
+  "iron-man", "incredible-hulk", "iron-man-2", "thor", "captain-america-first-avenger", "avengers",
+  "iron-man-3", "thor-dark-world", "winter-soldier", "guardians", "age-of-ultron", "ant-man",
+  "civil-war", "doctor-strange", "guardians-2", "homecoming", "ragnarok", "black-panther",
+  "infinity-war", "ant-man-wasp", "captain-marvel", "endgame", "far-from-home", "wandavision",
+  "falcon-winter-soldier", "loki", "what-if", "black-widow", "shang-chi", "eternals",
+  "no-way-home", "hawkeye", "moon-knight", "multiverse-of-madness", "ms-marvel", "thor-love-thunder",
+  "she-hulk", "werewolf-by-night", "wakanda-forever", "holiday-special", "quantumania", "guardians-3",
+  "secret-invasion", "the-marvels", "echo", "deadpool-wolverine", "agatha", "daredevil-born-again",
+  "brave-new-world", "thunderbolts", "ironheart", "friendly-neighborhood-spider-man", "eyes-of-wakanda", "marvel-zombies",
+  "fantastic-four-first-steps", "wonder-man", "punisher-one-last-kill", "brand-new-day", "visionquest", "doomsday",
+  "secret-wars", "blade-1998", "x-men-2000", "spider-man-2002", "x2", "spider-man-2",
+  "elektra", "fantastic-four-2005", "x-men-last-stand", "spider-man-3", "x-men-first-class", "amazing-spider-man",
+  "days-of-future-past", "daredevil-netflix", "deadpool", "logan", "deadpool-2", "venom",
+  "into-spider-verse", "venom-carnage", "venom-last-dance", "across-spider-verse", "beyond-spider-verse"
 ];

@@ -43,5 +43,24 @@ Then open http://localhost:8642. (Opening `index.html` directly also works; post
 | `stan-lee.css` | Stan Lee page styles |
 | `styles.css` | Styles shared by every page |
 | `serve.py` | Local server with caching disabled |
+| `sw.js` | Offline support: keeps the site's own files for use without a connection |
+| `scripts/check-data.js` | Checks `data.js` and `stanlee-data.js` for broken links between titles, bad dates and more |
+| `share.png` | Picture shown when a link to the site is shared |
+| `manifest.webmanifest`, `icon*` | Home-screen app name and icons |
+
+## Updating the data
+
+1. Edit `data.js` (or `stanlee-data.js`).
+2. A new title goes in `TITLES` where it belongs, **and** at the end of `BACKUP_ORDER` (never reorder that list, or old backup links restore the wrong titles). Give it a `CAST` entry so search finds its actors.
+3. After refreshing ratings or box office, set `DATA_AS_OF` to that day; the Watch List footer shows it.
+4. Run the check and fix anything it reports:
+
+```
+node scripts/check-data.js
+```
+
+5. When the site's files change, raise the `?v=` number on the `<script>` and `<link>` tags in all three pages so browsers fetch the new copies.
+
+The live site is https://dushyant91.github.io/MarvelWatchGuide/ (GitHub Pages, from `main`).
 
 Details for unreleased titles are as announced and may change.
