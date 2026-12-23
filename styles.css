@@ -172,7 +172,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* wider screens: a short hero (small stats, releases beside the heading) so the first posters are in view */
 @media (min-width: 761px) {
   .hero { padding: 22px 28px 14px; }
-  .hero h1 { font-size: clamp(46px, 5vw, 66px); margin-bottom: 10px; }
+  .hero h1 { margin-bottom: 10px; }
   .hero p.lead { font-size: 16px; margin-bottom: 12px; max-width: 800px; }
   .hero .stats { gap: 8px; }
   .hero .stat { display: flex; align-items: baseline; gap: 7px; padding: 7px 12px; border-radius: 10px; }
@@ -182,8 +182,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hero .continue-btn { margin-top: 14px; min-height: 60px; }
   .hero + .toolbar ~ main .section-h:first-child { margin-top: 12px; }
 }
-@media (min-width: 1000px) {
-  .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; }
+/* from here the full-size heading fits on two lines with the releases beside it */
+@media (min-width: 1310px) {
+  .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; }
   .hero-inner > * { grid-column: 1 / -1; min-width: 0; }
   .hero-inner > h1 { grid-area: 1 / 1; }
   .hero-inner > .lead { grid-area: 2 / 1; }
@@ -197,11 +198,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hero-inner > .continue-btn { justify-self: start; }
   .hero p.lead { max-width: none; }
 }
-/* laptop windows are short: a smaller heading and two releases instead of three */
+/* laptop windows are short: a little less space around things */
 @media (min-width: 1000px) and (max-height: 760px) {
   .hero { padding-top: 16px; }
-  .hero h1 { font-size: 54px; }
-  .hero .next-card:nth-child(3) { display: none; }
   .hero + .toolbar ~ main .section-h { margin-bottom: 12px; padding-bottom: 8px; }
 }
 
