@@ -29,13 +29,16 @@
     return out;
   }
 
+  /* what the list is searched for: what was typed or, if that finds nothing anywhere, its closest match */
+  let query = "";
+
   function passes(t) {
     // a search also looks through the multiverse films, so "Logan" finds Logan with that filter off
-    if (t.group === "related" && !state.related && !state.q) return false;
+    if (t.group === "related" && !state.related && !query) return false;
     if (t.type === "film" && !state.film && t.group === "mcu") return false;
     if (t.type !== "film" && !state.series) return false;
     if (state.essential && !t.essential) return false;
-    if (state.q && !matchesQuery(t, state.q)) return false;
+    if (query && !matchesQuery(t, query)) return false;
     return true;
   }
 
@@ -44,7 +47,7 @@
 
   function sections() {
     if (state.order === "story") {
-      const list = (state.related || state.q ? fullStory() : storySeq).filter(passes);
+      const list = (state.related || query ? fullStory() : storySeq).filter(passes);
       seq = list;
       const groups = ERAS.map((e, i) => ({ title: e[1], sub: "In-universe " + e[2], color: ERA_COLORS[i], items: [] }));
       list.forEach(t => {
@@ -62,7 +65,33 @@
     return groups;
   }
 
-  function card(t, n) {
+  /* Each card is built once and kept, so marking a title, searching or filtering moves and updates the
+     cards that are already there instead of drawing them all again (which replayed their entrance and
+     lost the keyboard's place). syncCard sets the parts that change. */
+  const CARDS = new Map();
+  const make = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  function cardOf(t) {
+    const key = state.view + ":" + t.id;
+    if (!CARDS.has(key)) CARDS.set(key, make(cardHTML(t)));
+    return CARDS.get(key);
+  }
+  function syncWatched(el, t) {
+    const w = Watched.has(t.id), b = el.querySelector(".w-btn");
+    if (b.getAttribute("aria-pressed") === String(w)) return;
+    el.classList.toggle("watched", w);
+    b.setAttribute("aria-pressed", w);
+    b.setAttribute("aria-label", (w ? "Watched: " : "Mark as watched: ") + t.title);
+    b.title = w ? "Mark as not watched" : "Mark as watched";
+    b.textContent = w ? "✓" : "＋";
+  }
+  function syncCard(el, t, n) {
+    syncWatched(el, t);
+    el.querySelector(".num").textContent = n;
+    const why = query ? matchWhy(t, query) : null, box = el.querySelector(".why");
+    box.hidden = !why;
+    box.innerHTML = why ? `In the cast: <b>${esc(why)}</b>` : "";
+  }
+  function cardHTML(t) {
     const st = statusOf(t);
     const ph = phaseOf(t);
     const w = Watched.has(t.id);
@@ -74,34 +103,84 @@
     if (st.key === "now") tags.push(`<span class="tag now">${releaseText(t)}</span>`);
     if (t.essential) tags.push(`<span class="tag ess">★ Key</span>`);
     const prep = t.before ? `<div class="prep">Watch before <b>${esc(BY_ID[t.before].title)}</b></div>` : "";
-    const why = state.q ? matchWhy(t, state.q) : null;
-    const whyHTML = why ? `<div class="why">In the cast: <b>${esc(why)}</b></div>` : "";
     const wl = (w ? "Watched: " : "Mark as watched: ") + t.title;
-    return `<article class="card ${w ? "watched" : ""}" style="--pc:${ph.color};animation-delay:${Math.min(n, 20) * 25}ms" data-id="${t.id}">
-      <span class="num" aria-hidden="true">${n}</span>
+    return `<article class="card ${w ? "watched" : ""}" style="--pc:${ph.color}" data-id="${t.id}">
+      <span class="num" aria-hidden="true"></span>
       <button class="w-btn" data-w="${t.id}" title="${w ? "Mark as not watched" : "Mark as watched"}" aria-label="${esc(wl)}" aria-pressed="${w}">${w ? "✓" : "＋"}</button>
       ${posterHTML(t, "", state.view === "list" ? 74 : 200)}
       <div class="card-body">
         <h3 class="card-title"><a class="card-link" href="#${t.id}">${esc(t.title)}</a></h3>
         <div class="meta"><span>${year(t.release)}</span><span>${fmtRuntime(t.runtime, t)}</span>${t.eps ? `<span>${t.eps} eps</span>` : ""}${t.setting && t.setting !== "Unknown" ? `<span class="setin" title="When the story takes place">${/^(\d|Dec )/.test(t.setting) ? "Set in " : ""}${esc(t.setting)}</span>` : ""}</div>
         ${ratingsHTML(t)}
-        <div class="tags">${tags.join("")}</div>${prep}${whyHTML}
+        <div class="tags">${tags.join("")}</div>${prep}<div class="why" hidden></div>
       </div>
     </article>`;
   }
 
+  const mainEl = document.getElementById("main"), noteEl = document.getElementById("searchNote");
+  let drawn = false;
   function render() {
     localStorage.setItem("mwg-ui", JSON.stringify({ ...state, q: "" }));
+    const near = state.q && !TITLES.some(t => matchesQuery(t, state.q)) ? closestQuery(state.q) : null;
+    query = near || state.q;
     const groups = sections().filter(g => g.items.length);
+    // the entrance animation belongs to the first draw only (see .enter in styles.css)
+    if (drawn) mainEl.classList.remove("enter");
     let n = 0;
-    const html = groups.map((g, i) => `
-      <div class="section-h" id="sec-${i}" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} title${g.items.length === 1 ? "" : "s"}</small></div>
-      <div class="grid ${state.view === "list" ? "list" : ""}">${g.items.map(t => card(t, ++n)).join("")}</div>`).join("");
-    document.getElementById("main").innerHTML = html || `<div class="empty">${state.q ? `Nothing matches “${esc(state.q)}”${state.essential || !state.film || !state.series ? " with these filters on — try turning them off." : ". Try a title, hero, actor, director or year."}` : "Nothing matches — try clearing filters."}</div>`;
+    const out = groups.flatMap((g, i) => {
+      const grid = make(`<div class="grid ${state.view === "list" ? "list" : ""}"></div>`);
+      g.items.forEach(t => {
+        const el = cardOf(t);
+        syncCard(el, t, ++n);
+        if (!drawn) el.style.animationDelay = Math.min(n, 20) * 25 + "ms";
+        grid.append(el);
+      });
+      return [make(`<div class="section-h" id="sec-${i}" style="--sc:${g.color}"><span class="sw"></span><h2 class="display">${esc(g.title)}</h2><small>${esc(g.sub)} · ${g.items.length} title${g.items.length === 1 ? "" : "s"}</small></div>`), grid];
+    });
+    drawn = true;
+    const filtered = state.essential || !state.film || !state.series;
+    if (!out.length) out.push(make(`<div class="empty">${state.q ? `Nothing matches “${esc(query)}”${filtered ? " with these filters on — try turning them off." : ". Try a title, hero, actor, director or year."}` : "Nothing matches — try clearing filters."}</div>`));
+    mainEl.replaceChildren(...out);
+    mainEl.classList.toggle("searching", !!state.q);
+    refreshPosters(mainEl); // cards that were off the page when the posters arrived
+    noteEl.textContent = near ? `No exact match for “${state.q}”. Showing results for “${near}”.` : "";
     syncControls();
     renderProgress();
-    renderContinue();
+    renderStart();
     buildJumpMenu(groups);
+  }
+
+  /* puts the top of the list right under the pinned bars */
+  function scrollToList() {
+    const bar = document.querySelector(".toolbar"), from = noteEl.textContent ? noteEl : mainEl;
+    const y = from.getBoundingClientRect().top + scrollY - bar.offsetHeight - (parseFloat(getComputedStyle(bar).top) || 0);
+    if (Math.abs(y - scrollY) > 4) window.scrollTo({ top: y, behavior: smooth() });
+  }
+
+  /* where to begin: three ways in while nothing is marked watched, then a "Continue" button instead */
+  const startEl = document.getElementById("start");
+  const STARTS = [
+    { id: "key", order: "release", essential: true, t: "New to Marvel", d: n => `The ${n} key titles` },
+    { id: "story", order: "story", essential: false, t: "Story order", d: n => `All ${n}, as events happen` },
+    { id: "release", order: "release", essential: false, t: "Release order", d: n => `All ${n}, as they came out` }
+  ];
+  STARTS.forEach(s => (s.list = (s.order === "story" ? storySeq : releaseSeq).filter(t => !s.essential || t.essential)));
+  startEl.innerHTML = STARTS.map(s => `<button data-start="${s.id}"><b>${s.t}</b><span>${s.d(s.list.length)}<small> · starts with ${esc(s.list[0].title)}</small></span></button>`).join("");
+  startEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-start]"); if (!b) return;
+    const s = STARTS.find(x => x.id === b.dataset.start);
+    Object.assign(state, { order: s.order, essential: s.essential, film: true, series: true, related: false, q: "" });
+    document.getElementById("q").value = "";
+    render();
+    scrollToList();
+  });
+  function renderStart() {
+    const fresh = !Watched.all().size;
+    startEl.hidden = !fresh;
+    STARTS.forEach(s => startEl.querySelector(`[data-start="${s.id}"]`).setAttribute("aria-pressed",
+      s.order === state.order && s.essential === state.essential && state.film && state.series && !state.related));
+    renderContinue();
+    if (fresh) continueBtn.hidden = true;
   }
 
   /* "Continue": the first released title in the current order that isn't marked watched */
@@ -111,8 +190,7 @@
     const t = nextToWatch();
     continueBtn.hidden = !t;
     if (!t) return;
-    const started = seq.some(x => Watched.has(x.id));
-    continueBtn.innerHTML = `<span class="cb-k">${started ? "▶ Continue" : "▶ Start here"}</span><span class="cb-t">${esc(t.title)}</span>`;
+    continueBtn.innerHTML = `<span class="cb-k">▶ Continue</span><span class="cb-t">${esc(t.title)}</span>`;
     continueBtn.dataset.id = t.id;
   }
   continueBtn.onclick = () => {
@@ -217,8 +295,38 @@
   modal.tabIndex = -1;
   let opener = null; // what had focus before the dialog opened, so closing can put it back
   const behind = () => [...document.body.children].filter(el => el !== bg && el.tagName !== "SCRIPT");
-  function connRow([id, note]) {
+  /* Spoilers: a note marked in data.js with the title it gives away stays hidden until that title is
+     watched, or until "Show spoilers" is pressed on this page. */
+  const revealed = new Set();
+  const isHidden = (t, spoiled) => !!spoiled && !Watched.has(spoiled) && !revealed.has(t.id);
+  function storyHTML(t) {
+    const own = s => isHidden(t, (t.spoils || []).includes(s) && t.id);
+    const pills = (h, list, pre = "") => {
+      const show = (list || []).filter(s => !own(s));
+      return show.length ? `<h4>${h}</h4><div class="pills">${show.map(s => `<span class="pill">${pre}${esc(s)}</span>`).join("")}</div>` : "";
+    };
+    const conn = (h, list) => list.length ? `<h4>${h}</h4><div class="conn">${list.map(([id, note, sp]) => connRow([id, note], isHidden(t, sp))).join("")}</div>` : "";
+    // everything on this page that is a spoiler for something not watched yet, shown or not
+    const count = (t.spoils || []).filter(() => !Watched.has(t.id)).length + [...t.deps, ...t.leadsTo].filter(d => d[2] && !Watched.has(d[2])).length;
+    const on = revealed.has(t.id);
+    const bar = count ? `<div class="spoil"><span>${on ? "Spoilers are showing." : `${count} spoiler${count > 1 ? "s" : ""} hidden until you mark the title${count > 1 ? "s" : ""} watched.`}</span><button class="btn" data-spoil="${t.id}" aria-pressed="${on}">${on ? "Hide spoilers" : "Show spoilers"}</button></div>` : "";
+    return bar + pills("Infinity Stones", t.stones, "💎 ") + pills("Introduces / features", t.intro)
+      + (t.before ? `<h4>Watch this before</h4><div class="conn">${connRow([t.before, "It sets this up"])}</div>` : "")
+      + conn("Builds on (watch these first)", t.deps) + conn("Leads into", t.leadsTo);
+  }
+  /* the open sheet's watched button and notes, updated in place */
+  function syncModal() {
+    const t = BY_ID[shownId];
+    if (!t || !bg.classList.contains("open")) return;
+    const w = Watched.has(t.id), b = modal.querySelector(".m-watch");
+    b.className = "btn m-watch " + (w ? "ok" : "primary");
+    b.setAttribute("aria-pressed", w);
+    b.textContent = w ? "✓ Watched" : "Mark as watched";
+    document.getElementById("mStory").innerHTML = storyHTML(t);
+  }
+  function connRow([id, note], hide) {
     const o = BY_ID[id]; if (!o) return "";
+    if (hide) note = "Spoiler hidden";
     return `<button data-open="${o.id}"><span class="dot" style="background:${phaseOf(o).color}"></span><b>${esc(o.title)}</b> <span style="color:var(--dim)">${year(o.release)}</span><i>${esc(note)}</i></button>`;
   }
   /* where-to-watch: one or two buttons that open the streaming service itself.
@@ -322,11 +430,7 @@
         <p class="syn">${esc(t.synopsis)}</p>
         ${watchLinks(t, st)}
         <div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
-        ${t.stones && t.stones.length ? `<h4>Infinity Stones</h4><div class="pills">${t.stones.map(s => `<span class="pill">💎 ${esc(s)}</span>`).join("")}</div>` : ""}
-        ${t.intro && t.intro.length ? `<h4>Introduces / features</h4><div class="pills">${t.intro.map(s => `<span class="pill">${esc(s)}</span>`).join("")}</div>` : ""}
-        ${t.before ? `<h4>Watch this before</h4><div class="conn">${connRow([t.before, "It sets this up"])}</div>` : ""}
-        ${t.deps.length ? `<h4>Builds on (watch these first)</h4><div class="conn">${t.deps.map(connRow).join("")}</div>` : ""}
-        ${t.leadsTo.length ? `<h4>Leads into</h4><div class="conn">${t.leadsTo.map(connRow).join("")}</div>` : ""}
+        <div id="mStory">${storyHTML(t)}</div>
         <div class="m-actions">
           <a class="btn" href="${wikiURL(t)}" target="_blank" rel="noopener">Wikipedia ↗</a>
           <a class="btn" href="connections.html#${t.id}">See on map</a>
@@ -433,11 +537,15 @@
     const wb = e.target.closest("[data-w]");
     if (wb) {
       e.stopPropagation();
-      Watched.toggle(wb.dataset.w);
-      const open = bg.classList.contains("open") && wb.closest("#modal");
-      render();
-      if (open) openModal(wb.dataset.w);
+      Watched.toggle(wb.dataset.w); // "watched-change" updates the page
       return;
+    }
+    const sp = e.target.closest("[data-spoil]");
+    if (sp) {
+      const id = sp.dataset.spoil;
+      revealed.has(id) ? revealed.delete(id) : revealed.add(id);
+      syncModal();
+      return modal.querySelector("[data-spoil]").focus({ preventScroll: true }); // the button was redrawn
     }
     const op = e.target.closest("[data-open]");
     if (op) return openModal(op.dataset.open);
@@ -466,12 +574,13 @@
   document.querySelectorAll("#orderSeg button").forEach(b => b.onclick = () => { state.order = b.dataset.v; render(); });
   document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => { state.view = b.dataset.v; render(); });
   document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { state[b.dataset.f] = !state[b.dataset.f]; render(); });
-  document.getElementById("q").oninput = e => { state.q = e.target.value.trim(); render(); };
+  document.getElementById("q").oninput = e => { state.q = e.target.value.trim(); render(); if (state.q) scrollToList(); };
   /* progress backup / restore + live sync between tabs */
   window.addEventListener("watched-change", () => {
-    const openId = bg.classList.contains("open") && location.hash.slice(1);
-    render();
-    if (openId && BY_ID[openId]) openModal(openId); // keeps the scroll position: same title
+    CARDS.forEach(el => syncWatched(el, BY_ID[el.dataset.id]));
+    renderProgress();
+    renderStart();
+    syncModal();
     fillBackup();
   });
   const box = document.getElementById("backupBox"), linkIn = document.getElementById("backupLink"), msg = document.getElementById("backupMsg");
@@ -496,7 +605,7 @@
   }
   if (location.protocol === "file:") console.warn("Opened as a local file: some phone browsers don't keep saved progress for local files. Use the GitHub Pages link instead.");
 
-  document.getElementById("resetW").onclick = () => { if (confirm("Clear all watched marks?")) { Watched.clear(); render(); } };
+  document.getElementById("resetW").onclick = () => { if (confirm("Clear all watched marks?")) Watched.clear(); };
 
   renderStats();
   render();

@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="styles.css?v=49">
 </head>
 <body>
 <nav class="nav">
@@ -46,6 +46,7 @@
     <p class="lead">From Captain America in 1942 to Avengers: Doomsday and Secret Wars — every MCU film and series, plus the X-Men, Spider-Man and other multiverse films they pull in. Tap any title for details and connections.</p>
     <div class="stats" id="stats"></div>
     <div class="next-up" id="nextUp"></div>
+    <div class="start" id="start" role="group" aria-label="Choose where to start" hidden></div>
     <button class="btn primary continue-btn" id="continueBtn" hidden></button>
     <div class="progress"><span id="progText">0 watched</span><div class="bar"><i id="progBar"></i></div><button class="linkbtn" id="backupW" title="Save or restore your watched list">Backup</button><button class="linkbtn" id="resetW">Reset</button></div>
     <div class="backup" id="backupBox" hidden>
@@ -78,7 +79,8 @@
   </div>
 </div>
 
-<main id="main"></main>
+<p class="search-note" id="searchNote" role="status"></p>
+<main id="main" class="enter"></main>
 
 <section class="horizon-sec">
   <div class="in">
@@ -100,8 +102,8 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=48"></script>
-<script src="shared.js?v=48"></script>
-<script src="app.js?v=48"></script>
+<script src="data.js?v=49"></script>
+<script src="shared.js?v=49"></script>
+<script src="app.js?v=49"></script>
 </body>
 </html>

@@ -49,11 +49,14 @@ const chronos = {};
 for (const t of TITLES || []) {
   const w = `"${t.id}"`;
   for (const d of t.deps || []) {
-    if (!Array.isArray(d) || d.length !== 2) { err(w, `deps entry ${JSON.stringify(d)} should be ["id", "note"]`); continue; }
+    if (!Array.isArray(d) || d.length < 2 || d.length > 3) { err(w, `deps entry ${JSON.stringify(d)} should be ["id", "note"] or ["id", "note", "spoiled title id"]`); continue; }
+    if (d.length === 3 && !BY_ID[d[2]]) err(w, `the note on "${d[0]}" spoils "${d[2]}", which is not a title`);
     if (!BY_ID[d[0]]) err(w, `builds on "${d[0]}", which is not a title`);
     else if (d[0] === t.id) err(w, "builds on itself");
     if (!d[1]) warn(w, `deps entry "${d[0]}" has no note`);
   }
+  for (const s of t.spoils || [])
+    if (![...(t.intro || []), ...(t.stones || [])].includes(s)) err(w, `spoils "${s}", which is not in its intro or stones`);
   if (t.before) {
     if (!BY_ID[t.before]) err(w, `before "${t.before}" is not a title`);
     else if (BY_ID[t.before].group !== "mcu") err(w, `before "${t.before}" should be an MCU title`);

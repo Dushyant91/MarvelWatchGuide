@@ -65,6 +65,7 @@ Then open http://localhost:8642. (Opening `index.html` directly also works; post
 
 1. Edit `data.js` (or `stanlee-data.js`).
 2. A new title goes in `TITLES` where it belongs, **and** at the end of `BACKUP_ORDER` (never reorder that list, or old backup links restore the wrong titles). Give it a `CAST` entry so search and Hero dossiers find its characters. For a film, describe its post-credits scenes in `credits-data.js`.
+   A `deps` note that gives a story away takes a third item, the id of the title it spoils; an `intro` or `stones` entry that does is repeated in `spoils`. Both stay hidden until that title is marked watched.
 3. After refreshing ratings or box office, set `DATA_AS_OF` to that day; the Watch List footer shows it.
 4. Run the check and fix anything it reports:
 

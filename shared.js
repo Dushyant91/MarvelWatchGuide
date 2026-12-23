@@ -6,7 +6,7 @@
 
   // reverse dependency map: who builds on me
   TITLES.forEach(t => (t.leadsTo = []));
-  TITLES.forEach(t => (t.deps || []).forEach(([d, note]) => BY_ID[d] && BY_ID[d].leadsTo.push([t.id, note])));
+  TITLES.forEach(t => (t.deps || []).forEach(([d, note, spoiled]) => BY_ID[d] && BY_ID[d].leadsTo.push([t.id, note, spoiled])));
 
   const TODAY = new Date();
   TODAY.setHours(0, 0, 0, 0);
@@ -80,6 +80,62 @@
     if (nq.split(" ").every(w => h.txt.includes(" " + w))) return true;
     const tight = nq.replace(/ /g, "");
     return tight.length >= 5 && h.tight.includes(tight);
+  };
+  /* ---------- typos ----------
+     closestQuery("avngers") -> "avengers": each word nobody uses is swapped for the nearest one from
+     the titles, casts, characters and directors. Returns null when nothing close finds a title. */
+  let VOCAB = null;
+  function vocab() {
+    if (VOCAB) return VOCAB;
+    VOCAB = new Map(); // word -> how far down the ranking it starts (title words first)
+    const add = (w, p) => { if (w.length >= 3 && !(VOCAB.get(w) <= p)) VOCAB.set(w, p); };
+    TITLES.forEach(t => {
+      const ws = norm(t.title).split(" ");
+      ws.forEach((w, i) => { add(w, 0); if (ws[i + 1] && w.length > 2) add(w + ws[i + 1], 0.1); }); // "ironman", "antman"
+      norm([(t.intro || []).join(" "), (window.CAST || {})[t.id], t.director].join(" ")).split(" ").forEach(w => add(w, 0.2));
+    });
+    Object.keys(ALIAS).forEach(w => add(w, 0.1));
+    return VOCAB;
+  }
+  /* letters added, dropped, changed or swapped with a neighbour; stops counting past max */
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let p2 = [], p1 = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        const same = a[i - 1] === b[j - 1];
+        cur[j] = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + (same ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], p2[j - 2] + 1);
+      }
+      p2 = p1; p1 = cur;
+    }
+    return p1[b.length];
+  }
+  function nearWords(w) {
+    const V = vocab(), out = [];
+    if (w.length < 4) return [[w, 0]];
+    for (const v of V.keys()) if (v.startsWith(w)) return [[w, 0]]; // already a word, or the start of one
+    const max = w.length >= 7 ? 2 : 1;
+    V.forEach((p, v) => {
+      let d = editDistance(w, v, max);
+      // still typing: compare with just the start of a longer word
+      if (d > max && w.length >= 5 && v.length > w.length) d = editDistance(w, v.slice(0, w.length), 1) <= 1 ? 1.5 : 9;
+      if (d <= max) out.push([v, d + p + (v[0] === w[0] ? 0 : 0.3)]);
+    });
+    return out.sort((a, b) => a[1] - b[1]).slice(0, 4);
+  }
+  window.closestQuery = function (q) {
+    const ws = norm(q).split(" ").filter(Boolean);
+    if (!ws.length || ws.length > 5) return null;
+    let combos = [[[], 0]];
+    for (const w of ws) {
+      const near = nearWords(w);
+      combos = combos.flatMap(([l, s]) => near.map(([v, d]) => [[...l, v], s + d])).sort((a, b) => a[1] - b[1]).slice(0, 24);
+    }
+    const was = ws.join(" ");
+    const hit = combos.map(([l]) => l.join(" ")).find(c => c !== was && TITLES.some(t => matchesQuery(t, c)));
+    return hit || null;
   };
   /* why a title matched a search, when it was only through its cast ("Wanda" finds The Winter Soldier):
      returns the matching names as written in the cast list, e.g. "Doctor Octopus", or null */

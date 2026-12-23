@@ -224,6 +224,7 @@
       ctx.fillStyle = light ? "#a77800" : "#f5c518"; ctx.fillText("TODAY", nx, 400);
       ctx.textAlign = "left"; ctx.fillStyle = light ? "rgba(0,0,0,.45)" : "rgba(255,255,255,.35)";
       const lx = xOf(1998) - 30;
+      ctx.font = `${Math.min(13 / cam.k, 48)}px Inter, sans-serif`; // the lanes are far enough apart for a larger size than the years
       [["MULTIVERSE / LEGACY", -210], ["MCU FILMS", 0], ["MCU SERIES", 170], ["SPECIALS", 230]].forEach(([l, y]) => { ctx.textAlign = "right"; ctx.fillText(l, lx, y + 4); });
     }
 
@@ -295,7 +296,7 @@
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
       if (Watched.has(n.t.id)) { ctx.fillStyle = "#2fbf71"; ctx.beginPath(); ctx.arc(n.x + r * .72, n.y - r * .72, 4.5 / Math.sqrt(cam.k), 0, 7); ctx.fill(); }
       // label (drawn after every node, so they can skip each other)
-      const essK = MOBILE() ? 0.42 : 0.6; // phones start zoomed out further, so show the key films' names sooner
+      const essK = MOBILE() ? 0.42 : 0; // the key films are named from the start, at the zoom the whole map fits in
       const showLabel = n === focus || (focus && lit) || (!focus && (cam.k > 1.05 || (cam.k > essK && n.t.essential && n.t.type === "film")));
       if (showLabel) labels.push({ n, r, alpha, prio: n === focus ? 0 : n.t.essential ? 1 : 2 });
     });
@@ -306,7 +307,7 @@
      would overlap one already drawn is skipped, so names never pile up on top of each other */
   const labels = [];
   function drawLabels(list, focus, light) {
-    list.sort((a, b) => a.prio - b.prio);
+    list.sort((a, b) => a.prio - b.prio || b.n.r - a.n.r); // biggest (most connected) first
     const placed = [];
     ctx.textAlign = "center"; ctx.textBaseline = "top";
     list.forEach(({ n, r, alpha }) => {
@@ -383,13 +384,23 @@
     const pos = n => opts.layout === "web" ? [n.x, n.y] : [n.gx, n.gy];
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     vis.forEach(n => { const [x, y] = pos(n); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-    if (opts.layout === "story") { x0 -= 190; x1 += 50; y0 = Math.min(y0, -100) - 70; y1 = Math.max(y1, 240); }
+    if (opts.layout === "story" && storySeq.length) { x0 -= 190; x1 += 50; y0 = Math.min(y0, -100) - 70; y1 = Math.max(y1, 240); }
     const pad = W > 760 ? 70 : 30;
     const I = insets(true);
+    if (!MOBILE() && opts.layout !== "web") {
+      // timelines have lane names left of the first title: start the picture where those names end, and
+      // keep room for them on screen, so the controls and legend never cover them
+      I.left = 370; I.right += 50; // and the last title's name on the right
+      const cap = opts.layout === "story" ? 34 : 48, k0 = (W - I.left - 100) / (x1 - x0);
+      const fs = Math.min(13, cap * k0); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `${fs}px Inter, sans-serif`;
+      I.left += ctx.measureText("MULTIVERSE / LEGACY").width + 8; ctx.restore();
+      x0 = opts.layout === "story" ? storySeq[0].gx - HALF - 30 : Math.min(x0, xOf(1998) - 30);
+    }
     const aw = Math.max(160, W - I.left - I.right), ah = Math.max(160, H - I.top - I.bottom);
-    const k = Math.max(0.12, Math.min(1.4, Math.min(aw / (x1 - x0 + pad * 2), ah / (y1 - y0 + pad * 2))));
+    const k = Math.max(0.12, Math.min(1.4, Math.min(aw / (x1 - x0 + pad * (W > 760 && opts.layout !== "web" ? 1 : 2)), ah / (y1 - y0 + pad * 2))));
     cam.tk = k;
     cam.tx = (x0 + x1) / 2 - (I.left - I.right) / 2 / k;
+    if (!MOBILE() && opts.layout !== "web") cam.tx = x0 + (W / 2 - I.left) / k; // flush against the lane names
     cam.ty = (y0 + y1) / 2 - (I.top - I.bottom) / 2 / k;
     // phones: a timeline squeezed to the screen width is unreadable, so zoom in and start at its left end (swipe to scroll)
     if (MOBILE() && opts.layout !== "web") {
@@ -609,7 +620,12 @@
     const q = findEl.value.trim();
     findMsg.textContent = ""; findEl.classList.remove("miss");
     if (!q) return;
-    const t = findTitle(q);
+    let t = findTitle(q);
+    if (!t) {
+      const near = closestQuery(q);
+      t = near && findTitle(near);
+      if (t) findMsg.textContent = `No exact match for “${q}”. Showing ${t.title}.`;
+    }
     if (!t) { findMsg.textContent = `No title matches “${q}”`; findEl.classList.add("miss"); return; }
     const n = N[t.id];
     if (!visible(n)) {
