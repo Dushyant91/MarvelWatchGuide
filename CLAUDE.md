@@ -7,7 +7,7 @@ Static site (no build step): `index.html`, `connections.html`, `stan-lee.html`, 
 - Run `node scripts/check-data.js`; it must report 0 errors.
 - New titles: add to `TITLES` and to the **end** of `BACKUP_ORDER` in `data.js`, plus a `CAST` entry.
 - If ratings or box office were refreshed, update `DATA_AS_OF`.
-- If any served file changed, bump `?v=` on every `<script>`/`<link>` tag in all three HTML pages.
+- If any served file changed, bump `?v=` on every `<script>`/`<link>` tag in every HTML page (`*.html`).
 - Run the site with the `marvel-site` preview (`python serve.py`) and check the changed page.
 
 ## Working with more than one Claude session
