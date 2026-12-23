@@ -500,3 +500,21 @@ footer .in { max-width: 1280px; margin: 0 auto; }
   .hero h1 { font-size: 44px; }
   .modal-bg { padding: 8px 24px 0; }
 }
+
+/* moving between pages: the old page slips away and the new one rises, while the nav stays put.
+   The "page" type keeps this apart from the theme snap, which has its own view transition above */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: page; }
+}
+html:active-view-transition-type(page) .nav { view-transition-name: site-nav; }
+html:active-view-transition-type(page)::view-transition-old(root) { animation: pg-out .18s ease-in both; }
+html:active-view-transition-type(page)::view-transition-new(root) { animation: pg-in .34s .08s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes pg-out { to { opacity: 0; } }
+@keyframes pg-in { from { opacity: 0; transform: translateY(18px); } }
+/* a card's poster growing into the details sheet (app.js) */
+::view-transition-group(title-poster) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
+/* four links and the theme button have to fit on small phones */
+@media (max-width: 400px) {
+  .nav { gap: 4px; } .nav-links { gap: 0; } .nav-links a { min-width: 40px; padding: 0 5px; }
+}
+@media (max-width: 340px) { .brand-mark { font-size: 14px; } .nav-links a { min-width: 36px; padding: 0 3px; } }

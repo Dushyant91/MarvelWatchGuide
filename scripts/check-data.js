@@ -6,7 +6,8 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 global.window = {};
-for (const f of ["data.js", "stanlee-data.js"]) {
+const extra = ["legacy-data.js", "characters-data.js", "credits-data.js"].filter(f => fs.existsSync(path.join(root, f))); // Explore pages
+for (const f of ["data.js", "stanlee-data.js", ...extra]) {
   try { new Function(fs.readFileSync(path.join(root, f), "utf8"))(); }
   catch (e) { console.error(`✗ ${f} does not run: ${e.message}`); process.exit(1); }
 }
@@ -104,6 +105,28 @@ for (const h of HORIZON || []) if (!h.title) err("HORIZON", `entry ${JSON.string
 /* ---------- Stan Lee page ---------- */
 for (const id of Object.keys(CAMEOS || {})) if (!BY_ID[id]) err(`CAMEOS "${id}"`, "is not a title");
 for (const c of CREATIONS || []) if (c.watch && !BY_ID[c.watch]) err(`CREATIONS "${c.name}"`, `watch "${c.watch}" is not a title`);
+
+/* ---------- Explore pages ---------- */
+const { ERAS, PAIRS, CHARACTERS, TEAMS, CREDIT_SCENES } = window;
+for (const e of ERAS || []) for (const id of e.watch) if (!BY_ID[id]) err(`ERAS "${e.id}"`, `watch "${id}" is not a title`);
+for (const p of PAIRS || []) if (!BY_ID[p.title]) err(`PAIRS "${p.comic}"`, `title "${p.title}" is not a title`);
+const files = new Set();
+for (const c of CHARACTERS || []) {
+  const w = `CHARACTERS "${c.id}"`;
+  if (files.has(c.id)) err(w, "id is used twice");
+  files.add(c.id);
+  if (!TEAMS[c.team]) err(w, `team "${c.team}" is not in TEAMS`);
+  for (const id of [...(c.not || []), ...(c.add || [])]) if (!BY_ID[id]) err(w, `"${id}" is not a title`);
+  for (const f of c.find) if (!Object.values(CAST).some(s => s.includes(f))) err(w, `"${f}" is not in any CAST list`);
+}
+if (CREDIT_SCENES) {
+  for (const id of Object.keys(CREDIT_SCENES)) if (!BY_ID[id]) err(`CREDIT_SCENES "${id}"`, "is not a title");
+  for (const t of TITLES) {
+    if (t.type !== "film") continue;
+    const s = CREDIT_SCENES[t.id], n = Array.isArray(s) ? s.length : 0;
+    if ((t.credits || 0) !== n) err(`"${t.id}"`, `credits is ${t.credits} but credits-data.js describes ${n} scene${n === 1 ? "" : "s"}`);
+  }
+}
 
 /* ---------- report ---------- */
 for (const w of warnings) console.log(`! ${w}`);

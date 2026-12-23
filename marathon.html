@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
+<meta name="darkreader-lock">
+<title>Marathon planner — Multiverse Watch Guide</title>
+<meta name="description" content="Plan your Marvel marathon: choose your hours and get a day-by-day schedule, with a snap that removes everything you can skip.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Multiverse Watch Guide">
+<meta property="og:url" content="https://dushyant91.github.io/MarvelWatchGuide/marathon.html">
+<meta property="og:image" content="https://dushyant91.github.io/MarvelWatchGuide/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Multiverse Watch Guide: every Marvel story, in the order to watch it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dushyant91.github.io/MarvelWatchGuide/marathon.html">
+<meta property="og:title" content="Marathon planner — Multiverse Watch Guide">
+<meta property="og:description" content="Plan your Marvel marathon: choose your hours and get a day-by-day schedule, with a snap that removes everything you can skip.">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
+<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="explore.css?v=47">
+<link rel="stylesheet" href="marathon.css?v=47">
+</head>
+<body class="xp" style="--accent:#2fbf71;--accent2:#e8a020">
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
+  <div class="nav-links">
+    <a href="index.html">Watch<span class="nl-long"> List</span></a>
+    <a href="connections.html"><span class="nl-long">Connections </span>Map</a>
+    <a href="stan-lee.html">Stan<span class="nl-long"> Lee</span></a>
+    <a href="explore.html" class="active">Explore</a>
+    <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+  </div>
+</nav>
+
+<header class="xp-hero">
+  <div class="xp-in">
+    <div class="xp-cap">Plan it</div>
+    <h1 class="display" data-split>Your Marvel <em>marathon.</em></h1>
+    <p class="lead">Choose what to watch and how much time you have. You'll get a plan for every day, and a finish date.</p>
+  </div>
+</header>
+
+<main class="xp-main">
+  <form class="mp-form" id="mpForm"></form><div class="mp-sum" id="mpSum" aria-live="polite"></div><div class="mp-days" id="mpDays"></div>
+</main>
+
+<footer>
+  <div class="in">Unofficial fan-made guide, not connected to Marvel or Disney. Posters are page thumbnails loaded from Wikipedia. <a href="explore.html">More to explore</a></div>
+</footer>
+
+<script src="data.js?v=47"></script>
+<script src="shared.js?v=47"></script>
+<script src="explore.js?v=47"></script>
+<script src="marathon.js?v=47"></script>
+</body>
+</html>

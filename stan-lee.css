@@ -204,3 +204,5 @@
   .sl-main section { scroll-margin-top: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .bubble, .reveal, .cm, .tw-note { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+/* these tiles sit in a grid on phones, so long labels wrap */
+.sl-stats .stat span { white-space: normal; }

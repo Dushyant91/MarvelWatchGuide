@@ -341,6 +341,7 @@
       <circle class="shock" cx="40" cy="46" r="10" fill="none" stroke="#ffd86b" stroke-width="2"/>
     </svg>`;
   }
+  window.gauntletSVG = gauntletSVG; // also drawn on the Infinity Stones page
   const setTheme = next => {
     document.documentElement.dataset.theme = next;
     const tc = document.querySelector('meta[name="theme-color"]');

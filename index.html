@@ -26,15 +26,16 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
 <nav class="nav">
   <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
   <div class="nav-links">
-    <a href="index.html" class="active">Watch List</a>
+    <a href="index.html" class="active">Watch<span class="nl-long"> List</span></a>
     <a href="connections.html"><span class="nl-long">Connections </span>Map</a>
-    <a href="stan-lee.html">Stan Lee</a>
+    <a href="stan-lee.html">Stan<span class="nl-long"> Lee</span></a>
+    <a href="explore.html">Explore</a>
     <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
   </div>
 </nav>
@@ -99,8 +100,8 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=45"></script>
-<script src="shared.js?v=45"></script>
-<script src="app.js?v=45"></script>
+<script src="data.js?v=47"></script>
+<script src="shared.js?v=47"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>

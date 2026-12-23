@@ -1,0 +1,28 @@
+/* ============ Multiverse Explorer ============ */
+.mv-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+.mv-keys button { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 13.5px; }
+.mv-keys i { width: 18px; height: 4px; border-radius: 4px; background: var(--c); box-shadow: 0 0 8px var(--c); } .mv-keys button:hover { border-color: var(--c); } .mv-keys button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 24%, var(--panel)); }
+/* the sky stays dark in both themes, so the light reads as light */
+.mv-wrap { overflow-x: auto; overflow-y: hidden; margin: 0 calc(50% - 50vw); border-block: 1px solid var(--line); cursor: grab; background: radial-gradient(1px 1px at 20% 30%, #fff9, transparent) 0 0 / 190px 170px, radial-gradient(1px 1px at 70% 60%, #fff7, transparent) 0 0 / 130px 210px, radial-gradient(1.5px 1.5px at 40% 80%, #cbf7, transparent) 0 0 / 310px 260px, linear-gradient(#0a0716, #130a28 50%, #0a0716); scrollbar-color: #6b5a94 #130a28; }
+.mv-wrap.drag { cursor: grabbing; user-select: none; }
+#mvSvg { display: block; height: 870px; max-width: none; }
+.mv-years line { stroke: #fff; stroke-opacity: .07; } .mv-years text { fill: #a99fc6; font: 600 14px Inter, sans-serif; }
+#mvSvg .hit { fill: transparent; stroke: transparent; stroke-width: 26; cursor: pointer; } #mvSvg path.hit { fill: none; }
+.mv-s path, .mv-x path { fill: none; stroke-linecap: round; } .mv-s, .mv-x, .mv-n { transition: opacity .35s; }
+.mv-s .glow { stroke: var(--c); stroke-width: 14; opacity: .14; pointer-events: none; } .mv-s .line { stroke: var(--c); stroke-width: 3.5; pointer-events: none; } .mv-s .flow { stroke: #fff; stroke-width: 2; stroke-dasharray: 2 88; opacity: .75; pointer-events: none; animation: mv-flow 5s linear infinite; }
+.mv-s.main .glow { stroke-width: 34; opacity: .18; } .mv-s.main .line { stroke-width: 8; } .mv-s.main .flow { stroke-width: 4; stroke-dasharray: 3 60; }
+.mv-s text { fill: var(--c); font: 700 16px Inter, sans-serif; paint-order: stroke; stroke: #0d0819; stroke-width: 5px; pointer-events: none; } .mv-s.main text { font: 400 30px "Bebas Neue", Impact, sans-serif; fill: #fff; letter-spacing: .03em; }
+.mv-x .line { stroke: var(--c); stroke-width: 2; opacity: .5; pointer-events: none; } .mv-x .flow { stroke: #fff3c4; stroke-width: 3.5; stroke-dasharray: 5 70; pointer-events: none; animation: mv-flow 2.8s linear infinite; }
+.mv-x:hover .line, .mv-x.on .line { opacity: 1; stroke-width: 5; } .mv-x .hit { stroke-width: 18; }
+@keyframes mv-flow { to { stroke-dashoffset: -450; } }
+.line { stroke-dasharray: 1; stroke-dashoffset: 1; } .draw .line { stroke-dashoffset: 0; transition: stroke-dashoffset 2s calc(var(--i) * 90ms) ease-in-out, opacity .3s, stroke-width .2s; } .draw .mv-x .line { transition-delay: calc(1.3s + var(--i) * 80ms), 0s, 0s; }
+.mv-n .dot { fill: #120a24; stroke: var(--c); stroke-width: 3; pointer-events: none; transition: r .2s; } .mv-n .dot.seen { fill: var(--c); } .mv-n:hover .dot, .mv-n.on .dot { fill: #fff; }
+.focus :is(.mv-s, .mv-x, .mv-n):not(.on) { opacity: .13; }
+.mv-info { --c: #9b51e0; min-height: 250px; padding: 24px 0 8px 22px; margin-top: 20px; position: relative; } .mv-info::before { content: ""; position: absolute; left: 0; top: 26px; bottom: 14px; width: 4px; border-radius: 4px; background: var(--c); }
+.mv-info.in > * { animation: rise .4s both; } .mv-info h2 { margin: 0 0 6px; font-size: clamp(30px, 4vw, 46px); line-height: .95; } .mv-info p { margin: 0 0 8px; max-width: 66ch; color: var(--text2); } .mv-info .by { color: var(--muted); font-size: 14px; } .mv-info .hint { font-size: 16px; } .mv-info ul { margin: 0 0 10px; padding-left: 18px; } .mv-info li span { color: var(--muted); }
+.mv-ts { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; } .mv-t { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 14px; max-width: 230px; line-height: 1.25; } .mv-t:hover span { text-decoration: underline; } .mv-t small { display: block; color: var(--muted); font-weight: 500; } .mv-t .poster { width: 48px; flex: none; border-radius: 5px; } .mv-t .poster-art *, .mv-pair .poster-art * { display: none; }
+.mv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px 20px; } .mv-list button { text-align: left; background: none; border: 0; padding: 0; } .mv-pair { display: flex; align-items: center; margin-bottom: 10px; } .mv-pair .poster { width: 74px; border-radius: 6px; } .mv-pair i { flex: 1; height: 4px; background: repeating-linear-gradient(90deg, var(--c) 0 12px, transparent 12px 20px); background-size: 20px 100%; } .mv-list button:hover i { animation: mv-dash .5s linear infinite; } @keyframes mv-dash { to { background-position: 20px 0; } }
+.mv-list b { display: block; font-size: 15px; line-height: 1.3; } .mv-list small { color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) { #mvSvg { height: 640px; width: auto !important; } .mv-keys { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px 2px; scrollbar-width: none; } .mv-keys button { flex: none; min-height: 44px; } .mv-list { grid-template-columns: 1fr 1fr; gap: 22px 14px; } .mv-pair .poster { width: 58px; } }
+@media (prefers-reduced-motion: reduce) { .line { stroke-dashoffset: 0; } .flow { display: none; } }
+.still .flow { animation-play-state: paused !important; }

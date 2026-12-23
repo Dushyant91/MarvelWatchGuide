@@ -351,6 +351,22 @@
     if (!wasOpen && push) history.pushState({ modal: 1 }, "", "#" + id);
     else history.replaceState(history.state, "", "#" + id);
   }
+  /* the card's poster grows into the one in the details sheet, where the browser can do that */
+  function openFrom(card) {
+    const id = card.dataset.id, from = card.querySelector(".poster");
+    if (!document.startViewTransition || !from || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".snap-stage, .snap-dust")) return openModal(id);
+    from.style.viewTransitionName = "title-poster";
+    let to = null;
+    const vt = document.startViewTransition(() => {
+      from.style.viewTransitionName = "";
+      openModal(id);
+      to = modal.querySelector(".m-thumb");
+      if (to) to.style.viewTransitionName = "title-poster";
+    });
+    const clear = () => { from.style.viewTransitionName = ""; if (to) to.style.viewTransitionName = ""; };
+    vt.finished.then(clear, clear);
+    vt.ready.catch(() => {}); // skipped (for example, the tab was hidden): the sheet still opens
+  }
   function hideModal() {
     const wasOpen = bg.classList.contains("open");
     bg.classList.remove("open"); document.body.style.overflow = "";
@@ -427,7 +443,7 @@
     if (op) return openModal(op.dataset.open);
     if (e.target.closest("[data-close]") || e.target === bg) return closeModal();
     const c = e.target.closest(".card, .next-card");
-    if (c) { e.preventDefault(); return openModal(c.dataset.id); } // the title link is there for keyboards and screen readers
+    if (c) { e.preventDefault(); return openFrom(c); } // the title link is there for keyboards and screen readers
   });
   /* phones: the filters fold away behind one button so the sticky bar stays short */
   const toolbar = document.querySelector(".toolbar"), filterBtn = document.getElementById("filterBtn");

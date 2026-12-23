@@ -1,0 +1,55 @@
+/* ============================================================
+   Post-credits guide — data, films only.
+   film id (data.js) -> its scenes in order: [when, what happens, does it matter to a later story?]
+   when: "mid" (during the credits) or "end" (after them)
+   The number of scenes must match `credits` in data.js; scripts/check-data.js checks this.
+   Films with credits: 0 need no entry unless there is something to say (a plain string).
+   ============================================================ */
+window.CREDIT_SCENES = {
+  "iron-man": [["end", "Nick Fury is waiting in Tony's house. He wants to talk about the Avengers Initiative.", true]],
+  "incredible-hulk": "No scene, but don't switch off early: the last scene before the credits has a visitor for General Ross.",
+  "iron-man-2": [["end", "Agent Coulson reaches a crater in New Mexico. There is a hammer in it.", true]],
+  "thor": [["end", "Fury shows Erik Selvig the Tesseract. Loki is there too, unseen.", true]],
+  "captain-america-first-avenger": [["end", "Fury finds Steve in a boxing gym and offers him a mission. It runs into a teaser for The Avengers.", true]],
+  "avengers": [["mid", "The one who gave Loki his army is revealed: Thanos, smiling.", true], ["end", "The team, exhausted, eats shawarma in silence.", false]],
+  "iron-man-3": [["end", "Tony has been telling the whole story to Bruce Banner, who fell asleep near the start.", false]],
+  "thor-dark-world": [["mid", "Sif and Volstagg hand the Aether to the Collector. \"One down, five to go.\"", true], ["end", "Thor comes back to Jane, and a creature from another realm is still loose in London.", false]],
+  "winter-soldier": [["mid", "Baron Strucker has Loki's scepter, and two prisoners: the Maximoff twins.", true], ["end", "Bucky stands in the Captain America exhibition and reads about himself.", true]],
+  "guardians": [["mid", "A very small Groot dances in his pot whenever Drax isn't looking.", false], ["end", "The Collector sits in his wrecked museum with Cosmo the dog and Howard the Duck.", false]],
+  "age-of-ultron": [["mid", "Thanos puts on a gauntlet. \"Fine. I'll do it myself.\"", true]],
+  "ant-man": [["mid", "Hank Pym shows Hope a Wasp suit made for her.", true], ["end", "Steve and Sam have found Bucky, and can't take him to Tony.", true]],
+  "civil-war": [["mid", "In Wakanda, Bucky chooses to be frozen until he can be trusted.", true], ["end", "Peter Parker tries out a gift from Tony Stark in his bedroom.", false]],
+  "doctor-strange": [["mid", "Strange agrees to help Thor look for Odin.", true], ["end", "Mordo takes back the magic of a man it had healed. Too many sorcerers, he says.", true]],
+  "guardians-2": [["mid", "Kraglin practises with Yondu's arrow, and hits Drax.", false], ["mid", "Stakar brings his old Ravager team back together.", false], ["mid", "Ayesha has made a new being to destroy the Guardians. She names him Adam.", true], ["mid", "Groot is a teenager now, with the bedroom to match.", false], ["end", "Stan Lee is still telling the Watchers his stories as they walk off.", false]],
+  "homecoming": [["mid", "In prison, Toomes is asked who Spider-Man is, and keeps the secret.", true], ["end", "Captain America gives a talk about patience, to anyone still sitting there.", false]],
+  "ragnarok": [["mid", "An enormous ship drops in front of Thor's. It leads straight into Infinity War.", true], ["end", "The Grandmaster meets the people he ruled and declares the revolution a tie.", false]],
+  "black-panther": [["mid", "T'Challa tells the United Nations that Wakanda will share what it knows.", true], ["end", "Shuri has been caring for Bucky, who wakes up in peace.", true]],
+  "infinity-war": [["end", "As people vanish, Nick Fury sends one last message, to Captain Marvel.", true]],
+  "ant-man-wasp": [["mid", "Scott is in the Quantum Realm when, outside, the snap happens.", true], ["end", "The giant ant plays the drums in an empty house.", false]],
+  "captain-marvel": [["mid", "The Avengers are studying Fury's pager when Carol walks in.", true], ["end", "Goose the cat coughs up the Tesseract on Fury's desk.", false]],
+  "endgame": "No scene. If you listen to the very end you'll hear a hammer on metal, an echo of where it all began.",
+  "far-from-home": [["mid", "J. Jonah Jameson tells the whole world who Spider-Man is.", true], ["end", "Fury and Hill were Skrulls all along. The real Fury is in space.", true]],
+  "black-widow": [["end", "Yelena visits Natasha's grave and is given her next target: Hawkeye.", true]],
+  "shang-chi": [["mid", "Wong, Bruce and Carol study the rings, which are sending a signal somewhere.", true], ["end", "Xialing was meant to close down her father's organisation. She is running it.", true]],
+  "eternals": [["mid", "Eros, brother of Thanos, arrives with Pip the Troll and offers to help.", true], ["end", "Dane Whitman reaches for a cursed sword. A voice asks if he's ready.", true]],
+  "no-way-home": [["mid", "Eddie Brock is sent home from a bar, and leaves a drop of the symbiote behind.", true], ["end", "A teaser for Doctor Strange in the Multiverse of Madness.", false]],
+  "multiverse-of-madness": [["mid", "A sorcerer named Clea tells Strange he has caused an incursion, and he follows her.", true], ["end", "The pizza seller finally stops hitting himself.", false]],
+  "thor-love-thunder": [["mid", "Zeus, humiliated, sends his son after Thor: Hercules.", true], ["end", "Jane arrives in Valhalla, where Heimdall greets her.", true]],
+  "wakanda-forever": [["mid", "Nakia introduces Shuri to T'Challa's son.", true]],
+  "quantumania": [["mid", "Countless versions of Kang gather, and they are angry.", true], ["end", "Loki and Mobius find another one on a stage a century ago.", true]],
+  "guardians-3": [["mid", "Rocket leads a new team of Guardians.", true], ["end", "Peter Quill eats cereal with his grandfather, and complains about a neighbour's lawn.", false]],
+  "the-marvels": [["mid", "Monica wakes up in another universe, looked after by Beast of the X-Men.", true]],
+  "deadpool-wolverine": [["end", "Deadpool proves that Johnny Storm really did say all of that.", false]],
+  "brave-new-world": [["end", "From his cell, Samuel Sterns warns Sam that other worlds are coming.", true]],
+  "thunderbolts": [["mid", "Alexei tries to sell a shopper a cereal box with his team on it.", false], ["end", "Months later, the team picks up a ship from another universe, with a 4 on its side.", true]],
+  "fantastic-four-first-steps": [["mid", "Four years later, Sue finds a cloaked figure kneeling beside her son.", true], ["end", "The opening titles of the team's own cartoon.", false]],
+  "x-men-last-stand": [["end", "A patient who should not be able to speak greets Moira, in Charles Xavier's voice.", true]],
+  "amazing-spider-man": [["mid", "In the first film, a man in the shadows asks Curt Connors about Peter's father.", false]],
+  "days-of-future-past": [["end", "In ancient Egypt, a crowd chants for a young man building pyramids with his mind: Apocalypse.", true]],
+  "deadpool": [["end", "Deadpool, in a dressing gown, tells you to go home. He also mentions Cable.", true]],
+  "deadpool-2": [["mid", "Deadpool gets his hands on the time machine, and fixes several mistakes.", false]],
+  "venom": [["mid", "Eddie interviews a killer called Cletus Kasady, who promises carnage.", true], ["end", "A preview of Spider-Man: Into the Spider-Verse.", false]],
+  "into-spider-verse": [["end", "Spider-Man 2099 jumps to another universe and lands in a 1967 cartoon.", false]],
+  "venom-carnage": [["mid", "Eddie's hotel room changes around him. On television: Tom Holland's Spider-Man.", true]],
+  "venom-last-dance": [["mid", "Knull promises that everyone will burn.", true], ["end", "A bartender climbs out of the ruins of Area 51, near a cockroach and a broken vial.", false]]
+};

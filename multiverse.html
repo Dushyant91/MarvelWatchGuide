@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
+<meta name="darkreader-lock">
+<title>Multiverse Explorer — Multiverse Watch Guide</title>
+<meta name="description" content="Every Marvel film universe as a strand of light, with the crossovers that connect them.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Multiverse Watch Guide">
+<meta property="og:url" content="https://dushyant91.github.io/MarvelWatchGuide/multiverse.html">
+<meta property="og:image" content="https://dushyant91.github.io/MarvelWatchGuide/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Multiverse Watch Guide: every Marvel story, in the order to watch it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dushyant91.github.io/MarvelWatchGuide/multiverse.html">
+<meta property="og:title" content="Multiverse Explorer — Multiverse Watch Guide">
+<meta property="og:description" content="Every Marvel film universe as a strand of light, with the crossovers that connect them.">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
+<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="explore.css?v=47">
+<link rel="stylesheet" href="multiverse.css?v=47">
+</head>
+<body class="xp" style="--accent:#9b51e0;--accent2:#f5c518">
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
+  <div class="nav-links">
+    <a href="index.html">Watch<span class="nl-long"> List</span></a>
+    <a href="connections.html"><span class="nl-long">Connections </span>Map</a>
+    <a href="stan-lee.html">Stan<span class="nl-long"> Lee</span></a>
+    <a href="explore.html" class="active">Explore</a>
+    <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+  </div>
+</nav>
+
+<header class="xp-hero">
+  <div class="xp-in">
+    <div class="xp-cap">Many worlds</div>
+    <h1 class="display" data-split>Where the <em>worlds touch.</em></h1>
+    <p class="lead">Each strand is a film universe, running left to right by release year. The bright arcs are the moments one universe reaches into another. Choose a strand or an arc to find out more.</p>
+  </div>
+</header>
+
+<main class="xp-main">
+  <div class="mv-keys" id="mvKeys" role="group" aria-label="Universes"></div>
+  <div class="mv-wrap" id="mvWrap" tabindex="0" aria-label="Universe timeline, scrolls sideways"><svg id="mvSvg" role="img" aria-label="Film universes drawn as strands across release years"></svg></div>
+  <div class="mv-info" id="mvInfo" aria-live="polite"></div>
+  <section><div class="section-h" style="--sc:var(--gold)"><span class="sw"></span><h2 class="display">Every crossing</h2><small>Contains light spoilers for the films named</small></div><div class="mv-list" id="mvList"></div></section>
+</main>
+
+<footer>
+  <div class="in">Unofficial fan-made guide, not connected to Marvel or Disney. Posters are page thumbnails loaded from Wikipedia. <a href="explore.html">More to explore</a></div>
+</footer>
+
+<script src="data.js?v=47"></script>
+<script src="shared.js?v=47"></script>
+<script src="explore.js?v=47"></script>
+<script src="multiverse.js?v=47"></script>
+</body>
+</html>

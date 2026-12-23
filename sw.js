@@ -5,11 +5,20 @@
    - poster and photo thumbnails from upload.wikimedia.org and thumb.wikimedia.org (once seen, they stay; they never change)
    - the Wikipedia lookups that say which thumbnail belongs to which title (fresh when online)
    - the Google fonts (they never change) */
-const CACHE = "mwg-v2";
+const CACHE = "mwg-v3";
 const EXTRA = "mwg-extra-v1";
 const EXTRA_MAX = 400; // entries; oldest are dropped first
 const SHELL = [
   "./", "index.html", "connections.html", "stan-lee.html",
+  "explore.html", "explore.css", "explore.js",
+  "legacy.html", "legacy.css", "legacy.js", "legacy-data.js",
+  "character.html", "character.css", "character.js", "characters-data.js",
+  "multiverse.html", "multiverse.css", "multiverse.js",
+  "infinity.html", "infinity.css", "infinity.js",
+  "marathon.html", "marathon.css", "marathon.js",
+  "credits.html", "credits.css", "credits.js", "credits-data.js",
+  "quiz.html", "quiz.css", "quiz.js",
+  "wrapped.html", "wrapped.css", "wrapped.js",
   "styles.css", "stan-lee.css",
   "data.js", "shared.js", "app.js", "web.js", "stanlee-data.js", "stanlee.js",
   "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"

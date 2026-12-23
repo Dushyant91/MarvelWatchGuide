@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- tell phone browsers this site has its own light and dark themes, so "force dark" modes leave it alone -->
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<!-- Brave Night Mode / Dark Reader: this site has its own themes, so leave its colours alone -->
+<meta name="darkreader-lock">
+<title>Hero dossiers — Multiverse Watch Guide</title>
+<meta name="description" content="A file on every major Marvel hero and villain: first appearance, who played them, and every film and series they are in.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Multiverse Watch Guide">
+<meta property="og:url" content="https://dushyant91.github.io/MarvelWatchGuide/character.html">
+<meta property="og:image" content="https://dushyant91.github.io/MarvelWatchGuide/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Multiverse Watch Guide: every Marvel story, in the order to watch it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dushyant91.github.io/MarvelWatchGuide/character.html">
+<meta property="og:title" content="Hero dossiers — Multiverse Watch Guide">
+<meta property="og:description" content="A file on every major Marvel hero and villain: first appearance, who played them, and every film and series they are in.">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
+<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="explore.css?v=47">
+<link rel="stylesheet" href="character.css?v=47">
+</head>
+<body class="xp" style="--accent:#2d9cdb;--accent2:#2fbf71">
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark">MULTIVERSE</span><span class="brand-sub">Watch Guide</span></a>
+  <div class="nav-links">
+    <a href="index.html">Watch<span class="nl-long"> List</span></a>
+    <a href="connections.html"><span class="nl-long">Connections </span>Map</a>
+    <a href="stan-lee.html">Stan<span class="nl-long"> Lee</span></a>
+    <a href="explore.html" class="active">Explore</a>
+    <button class="theme-btn" id="themeBtn" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+  </div>
+</nav>
+
+<header class="xp-hero">
+  <div class="xp-in">
+    <div class="xp-cap">Hero files</div>
+    <h1 class="display" data-split>Open <em>the file.</em></h1>
+    <p class="lead">Pick a hero or villain to see where they came from, who has played them and every title they turn up in, in the order to watch.</p>
+  </div>
+</header>
+
+<main class="xp-main">
+  <div id="dsIndex"><div class="ds-tools"><input class="search ds-q" id="dsQ" type="search" placeholder="Search hero, name or actor…" aria-label="Search characters"><div class="ds-teams" id="dsTeams" role="group" aria-label="Filter by team"></div></div><div class="ds-grid" id="dsGrid"></div><p class="empty" id="dsNone" hidden>No file under that name. Try a hero name or an actor.</p></div>
+  <article id="dsFile" hidden></article>
+</main>
+
+<footer>
+  <div class="in">Unofficial fan-made guide, not connected to Marvel or Disney. Pictures are page thumbnails loaded from Wikipedia. <a href="explore.html">More to explore</a></div>
+</footer>
+
+<script src="data.js?v=47"></script>
+<script src="shared.js?v=47"></script>
+<script src="explore.js?v=47"></script>
+<script src="characters-data.js?v=47"></script>
+<script src="character.js?v=47"></script>
+</body>
+</html>
