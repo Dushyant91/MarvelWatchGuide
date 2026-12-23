@@ -160,12 +160,12 @@
   /* where to begin: three ways in while nothing is marked watched, then a "Continue" button instead */
   const startEl = document.getElementById("start");
   const STARTS = [
-    { id: "key", order: "release", essential: true, t: "New to Marvel", d: n => `The ${n} key titles` },
-    { id: "story", order: "story", essential: false, t: "Story order", d: n => `All ${n}, as events happen` },
-    { id: "release", order: "release", essential: false, t: "Release order", d: n => `All ${n}, as they came out` }
+    { id: "key", order: "release", essential: true, t: l => `▶&nbsp; New to Marvel? Start with ${esc(l[0].title)}`, d: l => `The ${l.length} key titles, in release order` },
+    { id: "story", order: "story", essential: false, t: () => "Story order", d: l => `All ${l.length}, as events happen` },
+    { id: "release", order: "release", essential: false, t: () => "Release order", d: l => `All ${l.length}, as they came out` }
   ];
   STARTS.forEach(s => (s.list = (s.order === "story" ? storySeq : releaseSeq).filter(t => !s.essential || t.essential)));
-  startEl.innerHTML = STARTS.map(s => `<button data-start="${s.id}"><b>${s.t}</b><span>${s.d(s.list.length)}<small> · starts with ${esc(s.list[0].title)}</small></span></button>`).join("");
+  startEl.innerHTML = STARTS.map(s => `<button data-start="${s.id}" title="${s.d(s.list)}">${s.t(s.list)}</button>`).join("");
   startEl.addEventListener("click", e => {
     const b = e.target.closest("[data-start]"); if (!b) return;
     const s = STARTS.find(x => x.id === b.dataset.start);
@@ -237,34 +237,27 @@
     document.querySelectorAll("#orderSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.order));
     document.querySelectorAll("#viewSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.view));
     document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", !!state[b.dataset.f]));
-    // how many settings differ from the defaults, shown on the phone's Filters button
+    // how many settings differ from the defaults, shown on the Filters button
     const changed = [state.order !== "story", !state.film, !state.series, state.related, state.essential, state.view !== "grid"].filter(Boolean).length;
     document.getElementById("filterCount").textContent = changed || "";
   }
 
+  let heroArt = () => {}; // the blurred poster behind the header, once its address is known
   function renderStats() {
-    const films = mcu.filter(t => t.type === "film");
-    const shows = mcu.filter(t => t.type !== "film");
-    const mins = mcu.reduce((s, t) => s + (t.runtime || 0), 0);
-    const filmMins = films.reduce((s, t) => s + (t.runtime || 0), 0);
-    const released = films.filter(t => statusOf(t).key !== "upcoming").length;
-    const stats = [
-      [films.length, "MCU films"],
-      [shows.length, "Series & specials"],
-      [Math.round(filmMins / 60) + "h", "To watch every film"],
-      [Math.round(mins / 60) + "h", "Films and series"],
-      [related.length, "Multiverse titles"],
-      [`2008–${year(films[films.length - 1].release)}`, "Release span"]
-    ];
-    document.getElementById("stats").innerHTML = stats.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
-    void released;
+    const films = mcu.filter(t => t.type === "film").length;
+    const hours = Math.round(mcu.reduce((s, t) => s + (t.runtime || 0), 0) / 60);
+    document.getElementById("stats").innerHTML = [[films, "films"], [mcu.length - films, "series and specials"], [hours, "hours"]].map(([n, s]) => `<b>${n}</b> ${s}`).join(" &nbsp;·&nbsp; ");
 
     const upcoming = TITLES.filter(t => statusOf(t).key !== "released").sort((a, b) => a.release.localeCompare(b.release)).slice(0, 3);
-    document.getElementById("nextUp").innerHTML = upcoming.map(t => {
-      const st = statusOf(t);
-      const k = st.key === "upcoming" ? "Expected release" : "Now in theaters";
-      return `<div class="next-card" data-id="${t.id}">${posterHTML(t, "", 56)}<div><div class="k">${k}</div><div class="t"><a class="card-link" href="#${t.id}">${esc(t.title)}</a></div><div class="d">${fmtDate(t.release)} · ${esc(t.director)}</div></div></div>`;
-    }).join("");
+    const [first, ...rest] = upcoming;
+    if (first) document.getElementById("nextUp").innerHTML = `<a class="nu-main" data-next data-id="${first.id}" href="#${first.id}">${posterHTML(first, "", 200)}
+        <span><span class="k">${statusOf(first).key === "now" ? "Now in theaters" : "Coming next"}</span><span class="t display">${esc(first.title)}</span><span class="d">${fmtDate(first.release)}</span></span></a>
+      ${rest.length ? `<div class="nu-rest">${rest.map(t => `<a data-next data-id="${t.id}" href="#${t.id}">${esc(t.title)}<span>${fmtDate(t.release)}</span></a>`).join("")}</div>` : ""}`;
+    heroArt = () => {
+      const src = first && thumbAt(Posters.get(first.id), 200);
+      if (src) document.getElementById("heroBg").style.backgroundImage = `url("${src}")`;
+    };
+    heroArt();
     const STAGES = ["Early stage", "In development", "In production"];
     document.getElementById("horizon").innerHTML = HORIZON.map(h => {
       const f = BY_ID[h.follows];
@@ -550,10 +543,10 @@
     const op = e.target.closest("[data-open]");
     if (op) return openModal(op.dataset.open);
     if (e.target.closest("[data-close]") || e.target === bg) return closeModal();
-    const c = e.target.closest(".card, .next-card");
+    const c = e.target.closest(".card, [data-next]");
     if (c) { e.preventDefault(); return openFrom(c); } // the title link is there for keyboards and screen readers
   });
-  /* phones: the filters fold away behind one button so the sticky bar stays short */
+  /* the filters fold away behind one button so the sticky bar stays short */
   const toolbar = document.querySelector(".toolbar"), filterBtn = document.getElementById("filterBtn");
   filterBtn.onclick = () => {
     const open = toolbar.classList.toggle("open");
@@ -609,7 +602,7 @@
 
   renderStats();
   render();
-  Posters.onLoad(() => refreshPosters());
+  Posters.onLoad(() => { refreshPosters(); heroArt(); });
   Posters.load();
   // a shared link to a title: open it on top of the list, so Back closes it instead of leaving
   const deep = location.hash.slice(1);

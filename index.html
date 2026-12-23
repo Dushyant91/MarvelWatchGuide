@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=50">
+<link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
 <nav class="nav">
@@ -41,14 +41,17 @@
 </nav>
 
 <header class="hero">
+  <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
   <div class="hero-inner">
+   <div class="hero-text">
     <h1 class="display">Every Marvel story,<br><em>in the order to watch it.</em></h1>
     <p class="lead">From Captain America in 1942 to Avengers: Doomsday and Secret Wars — every MCU film and series, plus the X-Men, Spider-Man and other multiverse films they pull in. Tap any title for details and connections.</p>
-    <div class="stats" id="stats"></div>
-    <div class="next-up" id="nextUp"></div>
+    <p class="facts-line" id="stats"></p>
     <div class="start" id="start" role="group" aria-label="Choose where to start" hidden></div>
     <button class="btn primary continue-btn" id="continueBtn" hidden></button>
     <div class="progress"><span id="progText">0 watched</span><div class="bar"><i id="progBar"></i></div><button class="linkbtn" id="backupW" title="Save or restore your watched list">Backup</button><button class="linkbtn" id="resetW">Reset</button></div>
+   </div>
+    <aside class="next-up" id="nextUp" aria-label="New and upcoming"></aside>
     <div class="backup" id="backupBox" hidden>
       <p><b>Your progress is saved in this browser automatically.</b> It is lost only if you clear site data or use a private window. To keep a copy, or move it to another phone or browser, save this link and open it there:</p>
       <div class="backup-row"><input id="backupLink" readonly><button class="btn primary" id="copyLink">Copy link</button></div>
@@ -60,6 +63,8 @@
 
 <div class="toolbar">
   <div class="toolbar-inner">
+    <input class="search" id="q" type="search" placeholder="Search title, hero, director…" aria-label="Search titles">
+    <button class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters<span class="filter-count" id="filterCount"></span></button>
     <div class="filters" id="filters">
       <div class="seg" id="orderSeg">
         <button data-v="story" class="on">Story order</button>
@@ -74,8 +79,6 @@
         <button data-v="list">List</button>
       </div>
     </div>
-    <input class="search" id="q" type="search" placeholder="Search title, hero, director…" aria-label="Search titles">
-    <button class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters<span class="filter-count" id="filterCount"></span></button>
   </div>
 </div>
 
@@ -102,8 +105,8 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
-<script src="data.js?v=50"></script>
-<script src="shared.js?v=50"></script>
-<script src="app.js?v=50"></script>
+<script src="data.js?v=51"></script>
+<script src="shared.js?v=51"></script>
+<script src="app.js?v=51"></script>
 </body>
 </html>

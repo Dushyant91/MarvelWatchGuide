@@ -11,7 +11,7 @@
 .xp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
   background: radial-gradient(color-mix(in srgb, var(--accent) 34%, transparent) 1.5px, transparent 1.8px) 0 0 / 12px 12px;
   -webkit-mask-image: linear-gradient(115deg, #000, transparent 58%); mask-image: linear-gradient(115deg, #000, transparent 58%); }
-.xp-in { max-width: 1224px; /* lines up with main, which has 28px of padding inside its 1280 */ margin: 0 auto; }
+.xp-in { max-width: 1280px; /* lines up with main, which has 28px of padding inside its 1336 */ margin: 0 auto; }
 .xp-hero h1 { font-size: clamp(50px, 8vw, 108px); line-height: .88; margin: 14px 0 14px; text-wrap: balance; }
 .xp-hero h1 em { font-style: normal; color: color-mix(in srgb, var(--accent) 86%, var(--text)); }
 .xp-hero .lead { max-width: 660px; margin: 0; color: var(--muted); font-size: 17px; }
@@ -23,7 +23,7 @@
 .xp .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .xp .btn:disabled { opacity: .45; cursor: not-allowed; }
 .xp-main { padding-top: 24px; }
-.xp footer .in { max-width: 1224px; }
+.xp footer .in { max-width: 1280px; }
 
 /* things that rise in when scrolled to (explore.js adds .in) */
 .rv { opacity: 0; transform: translateY(26px); transition: opacity .6s var(--d, 0s), transform .7s var(--d, 0s) cubic-bezier(.2, .9, .3, 1); }
