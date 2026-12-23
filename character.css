@@ -46,7 +46,7 @@
   .ds-q { width: 100%; } .ds-teams { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; } .ds-tools { display: block; } .ds-teams { margin-top: 12px; } .ds-teams button { flex: none; }
   .ds-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; } .ds-mark { width: 84px; height: 84px; } .ds-card { padding: 10px 11px 13px; } .ds-card h2 { font-size: 24px; }
   .sheet { grid-template-columns: minmax(0, 1fr); padding: 24px 18px; gap: 18px; } .stamp { font-size: 20px; margin: 0; border-width: 3px; padding: 6px 9px 2px; } .sheet dd { overflow-wrap: anywhere; } .sheet-l { display: flex; align-items: center; gap: 10px; } .ds-photo { width: 132px; flex: none; border-width: 7px; } .folder { margin: 0 8px; }
-  .sheet dl div { grid-template-columns: 98px minmax(0, 1fr); } .ds-nums { gap: 14px 30px; } .ds-nums b { font-size: 50px; }
+  .sheet dl div { grid-template-columns: 98px minmax(0, 1fr); } .ds-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ds-nums b { font-size: 50px; } .ds-nums span { display: block; font-size: 13px; line-height: 1.3; }
 }
 @media (prefers-reduced-motion: reduce) { .folder-front { display: none; } }
 /* pictures sit over the drawn badge, which shows while they load or when offline */

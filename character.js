@@ -19,18 +19,23 @@
     return `<svg class="ds-mark" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="30" fill="currentColor" fill-opacity=".2"/><text x="50" y="62" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="34" fill="currentColor">${t}</text></svg>`;
   };
 
-  /* ---------- pictures: Wikipedia page thumbnails, looked up again after 30 days ---------- */
+  /* ---------- pictures: Wikipedia page thumbnails; each file carries an address to start with, looked up again after 30 days ---------- */
   const IKEY = "mwg-hero-images-v1";
   let pics = {};
   try { pics = JSON.parse(localStorage.getItem(IKEY)) || {}; } catch (e) {}
   const face = c => `<span class="ds-pic" data-pic="${c.id}">${mark(c)}</span>`;
   function fillPics(root = document) {
     root.querySelectorAll("[data-pic]").forEach(el => {
-      const c = BY[el.dataset.pic], src = (pics[c.wiki] || {}).src;
+      const c = BY[el.dataset.pic], found = (pics[c.wiki] || {}).src, src = el.dataset.bad && el.dataset.bad === (found || c.pic) ? "" : found || c.pic;
       if (!src || el.querySelector("img")) return;
+      let tries = 0;
       const im = new Image();
       im.alt = c.label; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
-      im.onload = () => { if (im.naturalHeight > im.naturalWidth * 1.5) im.style.objectPosition = "50% 0"; el.classList.add("has"); }; im.onerror = () => { im.remove(); el.classList.remove("has"); }; // the drawn badge shows until then
+      im.onload = () => { if (im.naturalHeight > im.naturalWidth * 1.5) im.style.objectPosition = "50% 0"; el.classList.add("has"); }; 
+      im.onerror = () => { // busy or slow connection: try twice more; the drawn badge shows meanwhile
+        if (tries++ < 2) return void setTimeout(() => { im.src = src + (src.includes("?") ? "&" : "?") + "retry=" + tries; }, tries * 2500);
+        im.remove(); el.dataset.bad = src; fillPics(el.parentElement); // a newer address may have been found since
+      };
       im.src = src; el.appendChild(im);
     });
   }
@@ -118,5 +123,5 @@
     $("dsTeams").onclick = e => { const b = e.target.closest("button"); if (b) { team = b.dataset.t; index(); } };
   }
   Posters.onLoad(() => refreshPosters());
-  Posters.load(); refreshPosters(); loadPics();
+  fillPics(); Posters.load(); refreshPosters(); loadPics();
 })();

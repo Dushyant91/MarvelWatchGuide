@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>document.documentElement.dataset.theme = localStorage.getItem("mwg-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f4f5f9" : "#07080c";</script>
-<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="styles.css?v=48">
 <style>
   html, body { height: 100%; overflow: hidden; }
   #stage { position: fixed; inset: 57px 0 0 0; }
@@ -74,7 +74,7 @@
   .map-hint { position: absolute; z-index: 15; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px;
     padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.45);
     font-size: 14px; line-height: 1.35; color: var(--text2); animation: rise .4s .6s both; }
-  .map-hint[hidden] { display: none; }
+  .map-hint[hidden], .panel.open ~ .map-hint { display: none; }
   .map-hint b { color: var(--text); }
   .map-hint button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--panel2); font-size: 16px; }
   @media (min-width: 761px) { .map-hint { display: none !important; } }
@@ -171,8 +171,8 @@
   <div class="map-hint" id="mapHint" role="note" hidden><span><b>Pinch</b> to zoom · <b>drag</b> to move · <b>tap a title</b> to see what to watch first</span><button id="mapHintX" aria-label="Got it, hide this tip">✕</button></div>
 </div>
 
-<script src="data.js?v=47"></script>
-<script src="shared.js?v=47"></script>
-<script src="web.js?v=47"></script>
+<script src="data.js?v=48"></script>
+<script src="shared.js?v=48"></script>
+<script src="web.js?v=48"></script>
 </body>
 </html>

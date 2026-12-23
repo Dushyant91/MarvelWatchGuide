@@ -69,7 +69,7 @@
 .cover { position: absolute; z-index: 1; left: 0; top: 0; width: 100px; height: 146px; padding: 8px; color: #fff; border: 2px solid var(--ink); overflow: hidden; transform-origin: 0 50%; transition: transform .6s cubic-bezier(.2, .9, .3, 1);
   background: radial-gradient(rgba(255, 255, 255, .22) 1.4px, transparent 1.7px) 0 0 / 9px 9px, linear-gradient(160deg, color-mix(in srgb, var(--pc) 72%, #0b0c10), #0b0c10); box-shadow: 4px 4px 0 rgba(0, 0, 0, .35); }
 .cover small { display: inline-block; background: var(--yellow); color: var(--ink); font-weight: 800; font-size: 12px; padding: 1px 6px; }
-.cover b { display: block; margin-top: 10px; font-size: 21px; line-height: .95; overflow-wrap: anywhere; }
+.cover b { display: block; margin-top: 10px; font-size: 21px; line-height: .95; overflow-wrap: break-word; } .cover b.long { font-size: 17px; }
 .cover i { position: absolute; right: -20px; bottom: -20px; width: 66px; height: 66px; border-radius: 50%; border: 8px solid rgba(255, 255, 255, .25); }
 .pair:hover .cover, .pair:focus-visible .cover { transform: rotateY(-62deg); } .pair:hover .poster, .pair:focus-visible .poster { transform: translate(-10px, -8px) scale(1.08); }
 .pair-txt h3 { margin: 0; font-size: 16.5px; line-height: 1.2; } .pair-txt span { color: var(--muted); font-size: 12.5px; } .pair-txt p { margin: 8px 0; font-size: 14px; color: var(--text2); } .pair-txt em { font-style: normal; font-weight: 700; font-size: 13px; }
@@ -94,5 +94,8 @@
   .era-page .pn-beat, .flip .pn-title + .pn-beat, .pn-art + .pn-title + .pn-beat { grid-column: 1 / -1; }
   .pn-title { padding: 20px 18px; } .pn-watch { display: block; } .pn-watch > div { margin-top: 8px; }
   .pn.rv, .pn:nth-child(even).rv { transform: translateY(26px); }
+  /* the panels are narrow: a smaller bubble in the corner keeps faces clear, and the year tag hangs from the menu bar */
+  .lg-bubble { right: 8px; top: 8px; max-width: 112px; padding: 10px 14px; font-size: 12px; border-width: 2px; } .lg-bubble::after { bottom: -12px; border-width: 11px 6px 0; }
+  .lg-rail { top: 57px; } .lg-rail b { font-size: 17px; padding: 4px 6px 1px; border-top: 0; }
   .lg-pairs { grid-template-columns: 1fr; } .pair { grid-template-columns: 132px 1fr; gap: 12px; } .pair-pic .poster { width: 94px; } .cover { width: 92px; }
 }

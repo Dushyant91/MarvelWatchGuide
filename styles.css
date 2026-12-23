@@ -376,7 +376,7 @@ footer .in { max-width: 1280px; margin: 0 auto; }
 
   /* hero: shorter, with the stats and "next up" as swipeable rows, so the list starts sooner */
   .hero { padding-top: 28px; padding-bottom: 22px; }
-  .hero h1 { font-size: 46px; }
+  .hero h1 { font-size: 46px; text-wrap: balance; } .hero h1 em { display: inline-block; text-wrap: balance; }
   .hero p.lead { font-size: 15.5px; margin-bottom: 18px; }
   .stats, .next-up { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; margin-left: -16px; margin-right: -16px;
     padding: 0 16px 4px; gap: 8px; scrollbar-width: none; }

@@ -50,7 +50,7 @@
     $("lgPairs").innerHTML = PAIRS.filter(p => BY_ID[p.title] && (tag === "All" || p.tag === tag)).sort((a, b) => a.year - b.year).map((p, i) => {
       const t = BY_ID[p.title];
       return `<a class="pair rv" href="index.html#${t.id}" style="--pc:${phaseOf(t).color};--d:${i % 3 * .07}s">
-        <div class="pair-pic"><div class="cover"><small>${p.year}</small><b class="display">${esc(p.comic)}</b><i></i></div>${posterHTML(t, "", 160)}</div>
+        <div class="pair-pic"><div class="cover"><small>${p.year}</small><b class="display${/\S{9}/.test(p.comic) ? " long" : ""}">${esc(p.comic)}</b><i></i></div>${posterHTML(t, "", 160)}</div>
         <div class="pair-txt"><h3>${esc(p.comic)}</h3><span>${esc(p.by)}, ${p.year}</span><p>${esc(p.note)}</p><em>${esc(t.title)}, ${year(t.release)}</em></div></a>`;
     }).join("");
     refreshPosters($("lgPairs")); XP.reveal($("lgPairs"));
